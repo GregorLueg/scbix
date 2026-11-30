@@ -2,7 +2,7 @@
 name = "scbix-py"
 version = "0.1.0"
 edition = "2024"
-authors = ["Gregor Lueg <gregorlueg@me.com>"]
+authors = ["Gregor Lueg <gregorlueg@me.com>", "Thomas Sirchi"]
 license = "MIT"
 description = "Python bindings behind scbix: bixverse single cell methods on AnnData"
 publish = false
