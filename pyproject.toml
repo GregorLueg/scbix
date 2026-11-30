@@ -25,6 +25,7 @@ Documentation = "https://gregorlueg.github.io/scbix/"
 Repository = "https://github.com/GregorLueg/scbix"
 
 [project.optional-dependencies]
+anndata = ["anndata>=0.10"]
 # `scbix.tl.umap` / `scbix.tl.tsne`.
 manifolds = ["manifolds-rs[anndata]>=0.7.3"]
 all = ["scbix[manifolds]"]
@@ -84,3 +85,5 @@ known-first-party = ["scbix"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+markers = ["native: requires the compiled scDblFinder engine"]

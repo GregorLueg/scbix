@@ -16,7 +16,8 @@ results back to h5ad.
 | `tl.umap`, `tl.tsne` | [manifolds-rs](https://gregorlueg.github.io/manifolds-rs/) | `manifolds` | shipped |
 | `tl.nebula` | edge-rs | `nebula` | planned |
 | `tl.sanity`, `tl.bonsai` | bonsai-rs | `bonsai` | planned |
-| `tl.scdblfinder`, `tl.seacells` | bixverse | none | planned |
+| [`tl.scdblfinder`](api/tl.md) | bixverse | `anndata` | API prepared |
+| `tl.seacells` | bixverse | none | planned |
 
 The re-exported functions are the sibling package's own: same signature, same
 docstring, maintained there.

@@ -8,9 +8,10 @@ from typing import TYPE_CHECKING
 
 from beartype import beartype
 
+from ._doublets import ScdblfinderParams, scdblfinder
 from ._external import EXTERNAL, lazy
 
-__all__ = ["tsne", "umap"]
+__all__ = ["ScdblfinderParams", "scdblfinder", "tsne", "umap"]
 
 if TYPE_CHECKING:
     from manifolds_rs import tsne, umap
