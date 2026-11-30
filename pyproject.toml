@@ -1,0 +1,62 @@
+[build-system]
+requires = ["maturin>=1.15,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "scbix"
+description = "Rust implementations of scDblFinder, SEACells, NEBULA and Sanity/Bonsai for AnnData."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Gregor Lueg", email = "gregorlueg@me.com" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "scipy>=1.9", "anndata>=0.10", "beartype>=0.19"]
+dynamic = ["version"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Documentation = "https://gregorlueg.github.io/scbix/"
+Repository = "https://github.com/GregorLueg/scbix"
+
+[project.optional-dependencies]
+# Lazy re-exports in `scbix.tl`; each raises an ImportError naming its extra.
+nebula = ["edge-rs[anndata]"]
+bonsai = ["bonsai-rs[anndata]"]
+all = ["scbix[nebula,bonsai]"]
+
+[dependency-groups]
+dev = [
+    "maturin>=1.15,<2.0",
+    "pytest>=8",
+    "ruff>=0.9",
+    "ty>=0.0.1",
+]
+# mkdocstrings reads the installed package: `maturin develop --release` first.
+docs = [
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.27",
+]
+
+[tool.maturin]
+manifest-path = "Cargo.toml"
+module-name = "scbix._scbix"
+python-source = "."
+strip = true
+include = ["scbix/py.typed", "scbix/*.pyi"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["scbix"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
