@@ -55,6 +55,7 @@ vignettes = [
     "nbformat>=5.10",
     "scanpy>=1.10",
     "manifolds-rs[anndata]>=0.7.3",
+    "harmonypy>=2.1.0",
 ]
 
 [tool.maturin]

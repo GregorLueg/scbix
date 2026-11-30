@@ -17,6 +17,8 @@ import warnings
 warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", message="IProgress not found")
 
+import anndata as ad
+import harmonypy
 import manifolds_rs as mf
 import matplotlib.pyplot as plt
 import scanpy as sc
@@ -102,6 +104,82 @@ sc.pl.embedding(
     show=False,
     title="FFT",
 )
+plt.tight_layout()
+
+# %% [markdown]
+# ## Batch-corrected representation, custom neighbour graph
+#
+# The usual integration workflow: correct the PCA, build a second neighbour
+# graph on it under its own `key_added`, and point `sb.tl.umap` at that graph
+# with `neighbors_key`. The representation comes along for free:
+# `sc.pp.neighbors` records `use_rep` in `uns[key_added]["params"]` and
+# `sb.tl.umap` reads it back from there.
+#
+# For two real batches, concatenate PBMC 3k with scanpy's bundled
+# `pbmc68k_reduced`, two separate 10x runs, on their 208 shared genes, and
+# correct with [Harmony](https://github.com/slowkow/harmonypy).
+
+# %%
+# The two runs come with different annotations; map both to coarse lineages.
+LINEAGE = {
+    "B cells": "B",
+    "CD19+ B": "B",
+    "CD4 T cells": "CD4 T",
+    "CD4+/CD25 T Reg": "CD4 T",
+    "CD4+/CD45RA+/CD25- Naive T": "CD4 T",
+    "CD4+/CD45RO+ Memory": "CD4 T",
+    "CD8 T cells": "CD8 T",
+    "CD8+ Cytotoxic T": "CD8 T",
+    "CD8+/CD45RA+ Naive Cytotoxic": "CD8 T",
+    "NK cells": "NK",
+    "CD56+ NK": "NK",
+    "CD14+ Monocytes": "Monocyte",
+    "CD14+ Monocyte": "Monocyte",
+    "FCGR3A+ Monocytes": "Monocyte",
+    "Dendritic cells": "DC",
+    "Dendritic": "DC",
+    "Megakaryocytes": "Megakaryocyte",
+    "CD34+": "CD34+",
+}
+
+pbmc68k = sc.datasets.pbmc68k_reduced()
+adata.obs["cell_type"] = adata.obs["louvain"].astype(str).map(LINEAGE)
+pbmc68k.obs["cell_type"] = pbmc68k.obs["bulk_labels"].astype(str).map(LINEAGE)
+genes = adata.var_names.intersection(pbmc68k.var_names)
+
+merged = ad.concat(
+    {"pbmc3k": adata[:, genes], "pbmc68k": pbmc68k[:, genes]},
+    label="batch",
+    index_unique="-",
+)
+sc.pp.pca(merged)
+merged.obsm["X_pca_harmony"] = harmonypy.run_harmony(
+    merged.obsm["X_pca"], merged.obs, "batch", random_state=0, verbose=False
+).Z_corr
+
+sc.pp.neighbors(merged)
+sc.pp.neighbors(merged, use_rep="X_pca_harmony", key_added="harmony")
+
+sb.tl.umap(merged)
+sb.tl.umap(merged, neighbors_key="harmony", key_added="X_umap_harmony")
+merged.uns["X_umap_harmony"]["params"]["neighbors_key"]
+
+# %%
+fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+for row, basis, label in [
+    (0, "X_umap", "uncorrected"),
+    (1, "X_umap_harmony", "Harmony"),
+]:
+    for col, colour in enumerate(["batch", "cell_type"]):
+        sc.pl.embedding(
+            merged,
+            basis=basis,
+            color=colour,
+            ax=axes[row, col],
+            show=False,
+            title=f"{label}, {colour}",
+            legend_loc="right margin" if row == 1 else None,
+        )
 plt.tight_layout()
 
 # %% [markdown]
