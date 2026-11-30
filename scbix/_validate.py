@@ -39,35 +39,49 @@ def _counts(adata: AnnData, layer: str | None) -> tuple[csr_matrix, tuple[str, .
 
     if matrix is None:
         raise ValueError(f"the selected matrix for layer={layer!r} is empty")
-    if sparse.issparse(matrix):
-        if matrix.ndim != 2:
-            raise ValueError("the selected count matrix must be two-dimensional")
-        csr = sparse.csr_matrix(matrix, copy=False)
-        if not csr.has_canonical_format:
-            csr = csr.copy()
-            csr.sum_duplicates()
-        values = csr.data
-    else:
+    if not sparse.issparse(matrix):
         matrix = np.asarray(matrix)
-        if matrix.ndim != 2:
-            raise ValueError("the selected count matrix must be two-dimensional")
-        values = matrix
-        csr = None
+    if matrix.ndim != 2:
+        raise ValueError("the selected count matrix must be two-dimensional")
 
     n_obs, n_vars = matrix.shape
     if n_obs == 0 or n_vars == 0:
         raise ValueError("the selected count matrix must have cells and genes")
     if len(var_names) != n_vars:
         raise ValueError("the selected count matrix does not match its var names")
-    if values.dtype.kind not in "iuf":
+    if not sparse.issparse(matrix):
+        _validate_count_values(matrix)
+        csr = sparse.csr_matrix(matrix)
+    elif matrix.format in {"csr", "csc"} and matrix.has_canonical_format:
+        _validate_count_values(matrix.data)
+        csr = sparse.csr_matrix(matrix, copy=False)
+    else:
+        # COO exposes the stored entries before CSR conversion sums duplicates.
+        entries = matrix.tocoo(copy=False)
+        _validate_count_values(entries.data)
+        if entries.nnz >= 2**32:
+            raise ValueError("the count matrix has too many stored entries")
+        # At most (2**32 - 1) entries, each at most 2**32 - 1, fit in uint64.
+        csr = sparse.csr_matrix(
+            (entries.data.astype(np.uint64), (entries.row, entries.col)),
+            shape=entries.shape,
+        )
+        _validate_count_values(csr.data)
+        csr = csr.astype(np.uint32, copy=False)
+
+    return csr, tuple(map(str, var_names))
+
+
+def _validate_count_values(values) -> None:
+    import numpy as np
+
+    kind = values.dtype.kind
+    if kind not in "iuf":
         raise TypeError("the selected count matrix must contain real numeric values")
-    if (
-        not np.all(np.isfinite(values))
-        or np.any(values < 0)
-        or np.any(values != np.floor(values))
+    if np.any(values < 0) or (
+        kind == "f"
+        and (not np.all(np.isfinite(values)) or np.any(values != np.floor(values)))
     ):
         raise ValueError("scDblFinder requires finite, non-negative integer counts")
-
-    if csr is None:
-        csr = sparse.csr_matrix(matrix)
-    return csr, tuple(map(str, var_names))
+    if np.any(values >= 2**32):
+        raise ValueError("scDblFinder counts must fit in uint32")

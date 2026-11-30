@@ -19,7 +19,11 @@ cover the estimators and every keyword argument passed through.
 Install AnnData support with `pip install "scbix[anndata]"`. The public entry
 point follows Scanpy's `scbix.tl` namespace and reads raw counts from
 `adata.layers["counts"]` by default. Use `layer=None` for `adata.X`, a layer name
-for another layer.
+for another layer. Native CSR accepts float32, float64, int32, int64, uint16,
+and uint32 counts, with int32 or int64 sparse indices and offsets. Counts
+must be finite nonnegative integers that fit in uint32. Do not mutate the
+underlying sparse buffers, including through aliases or from other threads,
+while native execution is in progress.
 
 ```python
 import scbix
@@ -28,7 +32,8 @@ from scbix.tl import ScdblfinderParams
 scbix.tl.scdblfinder(
     adata,
     layer="counts",
-    scdblfinder_params=ScdblfinderParams(expected_doublet_rate=0.08),
+    expected_doublet_rate=0.08,
+    scdblfinder_params=ScdblfinderParams(gbm_n_trees=150),
     seed=42,
 )
 ```
@@ -51,11 +56,8 @@ warn. Results retain the original observation order, cluster labels are
 prefixed with the group name, and `uns` stores per-group thresholds, rates,
 selected genes, and resolved parameters.
 
-!!! warning "Native execution is pending"
-
-    AnnData validation, parameter conversion, and the output contract are
-    prepared. Calling `scdblfinder` currently raises `NotImplementedError`
-    until bixverse-rs exposes its shared borrowed sparse reader. scbix does not
-    include a local adapter.
+Direct algorithm keywords override matching fields in `ScdblfinderParams`
+only when supplied. For example, `manual_threshold=None` clears a threshold
+from an advanced configuration. The defaults come from `ScdblfinderParams()`.
 
 ::: scbix.tl

@@ -1,9 +1,9 @@
 # scbix
 
 scbix brings Rust implementations of single cell methods to AnnData, in memory
-and scanpy style. Today that's UMAP and t-SNE from
+and scanpy style. It includes doublet detection via scDblFinder, plus UMAP and t-SNE from
 [manifolds-rs](https://github.com/GregorLueg/manifolds-rs), with optional GPU
-acceleration via wgpu. Doublet detection, SEACells, NEBULA and Sanity/Bonsai
+acceleration via wgpu. SEACells, NEBULA and Sanity/Bonsai
 are next.
 
 scbix works on data that fits in memory. For atlas-scale data,
@@ -21,6 +21,7 @@ Each method family sits behind its own extra, so you only pull in what you use:
 
 | extra | brings | functions |
 |---|---|---|
+| `anndata` | `anndata` | `tl.scdblfinder` |
 | `manifolds` | `manifolds-rs[anndata]` | `tl.umap`, `tl.tsne` |
 | `nebula` | `edge-rs[anndata]` | `tl.nebula` (planned) |
 | `bonsai` | `bonsai-rs[anndata]` | `tl.sanity`, `tl.bonsai` (planned) |
@@ -45,6 +46,9 @@ sc.pl.umap(adata, color="louvain")
 `device="gpu"` switches to the GPU estimators where the wheel was built with
 them. Everything else the manifolds-rs estimators take goes through as keyword
 arguments.
+
+Install the AnnData extra with `pip install "scbix[anndata]"` and see the
+[API documentation](docs/api/tl.md) for `scbix.tl.scdblfinder`.
 
 ## Docs
 

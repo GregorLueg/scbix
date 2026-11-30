@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 import warnings
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+from enum import Enum
 from typing import TYPE_CHECKING, Any, Literal
 
 from .. import _scbix
@@ -13,6 +14,10 @@ from .._validate import _counts
 
 if TYPE_CHECKING:
     from anndata import AnnData
+
+
+class _Unset(Enum):
+    VALUE = "unset"
 
 
 _INTEGER_FIELDS = (
@@ -142,6 +147,20 @@ class ScdblfinderParams:
     batch_size: int = 4098
 
     def __post_init__(self) -> None:
+        optional = {
+            "cxds_genes",
+            "search_budget",
+            "ef_budget",
+            "n_list",
+            "n_probe",
+            "n_centroids",
+            "expected_doublet_rate",
+            "manual_threshold",
+            "e_means_epochs",
+        }
+        for name in (*_INTEGER_FIELDS, *_FLOAT_FIELDS):
+            if getattr(self, name) is None and name not in optional:
+                raise TypeError(f"{name} cannot be None")
         for name in _INTEGER_FIELDS:
             value = getattr(self, name)
             if value is not None and (
@@ -319,17 +338,28 @@ def scdblfinder(
     key_added: str = "scDblFinder",
     copy: bool = False,
     scdblfinder_params: ScdblfinderParams | None = None,
+    expected_doublet_rate: float | _Unset | None = _Unset.VALUE,
+    manual_threshold: float | _Unset | None = _Unset.VALUE,
+    n_genes: int | _Unset = _Unset.VALUE,
+    doublet_ratio: float | _Unset = _Unset.VALUE,
+    heterotypic_bias: float | _Unset = _Unset.VALUE,
+    fast_cluster: bool | _Unset = _Unset.VALUE,
+    cluster_resolution: float | _Unset = _Unset.VALUE,
+    n_iterations: int | _Unset = _Unset.VALUE,
+    no_pcs: int | _Unset = _Unset.VALUE,
+    knn_method: str | _Unset = _Unset.VALUE,
+    k: int | _Unset = _Unset.VALUE,
     return_features: bool = False,
     group_by: str | None = None,
     streaming: bool | None = None,
     seed: int = 42,
     verbose: bool | int = True,
 ) -> AnnData | None:
-    """Prepare cluster-aware doublet calls on an AnnData count matrix.
+    """Call doublets on an AnnData count matrix using Bixverse scDblFinder.
 
-    The public inputs, parameter defaults, and output layout follow the
-    Bixverse Python interface. Execution awaits the shared borrowed sparse
-    reader in ``bixverse-rs``; scbix does not provide a local reader.
+    Explicit algorithm keywords override the matching configuration fields.
+    Do not mutate the underlying sparse buffers, including through aliases or
+    from other threads, while native execution is in progress.
 
     Args:
         adata: In-memory AnnData with raw integer counts.
@@ -352,7 +382,6 @@ def scdblfinder(
         ImportError: If the ``anndata`` optional dependencies are missing.
         TypeError: If inputs or parameters have the wrong types.
         ValueError: If the selected matrix does not contain raw integer counts.
-        NotImplementedError: Until the shared upstream sparse reader is available.
 
     On completion, ``obs[key_added]`` stores calls; score, CXDS, weighted score,
     and cluster labels use ``_score``, ``_cxds``, ``_weighted``, and ``_cluster``
@@ -378,19 +407,33 @@ def scdblfinder(
     if not isinstance(verbose, (bool, int)) or not 0 <= verbose <= 2:
         raise ValueError("verbose must be False/0, True/1, or 2")
 
+    overrides = {
+        "expected_doublet_rate": expected_doublet_rate,
+        "manual_threshold": manual_threshold,
+        "n_genes": n_genes,
+        "doublet_ratio": doublet_ratio,
+        "heterotypic_bias": heterotypic_bias,
+        "fast_cluster": fast_cluster,
+        "cluster_resolution": cluster_resolution,
+        "n_iterations": n_iterations,
+        "no_pcs": no_pcs,
+        "knn_method": knn_method,
+        "k": k,
+    }
+    params = replace(
+        scdblfinder_params or ScdblfinderParams(),
+        **{
+            name: value
+            for name, value in overrides.items()
+            if value is not _Unset.VALUE
+        },
+    )
     matrix, genes = _counts(adata, layer)
-    params = scdblfinder_params or ScdblfinderParams()
     groups = _group_rows(adata, group_by) if group_by is not None else None
-    native = getattr(_scbix, "scdblfinder", None)
-    if native is None:
-        raise NotImplementedError(
-            "scDblFinder execution awaits the shared borrowed sparse reader "
-            "in bixverse-rs."
-        )
 
     def run(counts, level):
         n_cells = counts.shape[0]
-        return native(
+        return _scbix.scdblfinder(
             counts,
             params.to_rust(n_cells=n_cells),
             return_features,

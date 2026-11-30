@@ -59,7 +59,47 @@ def test_sparse_counts_validation_preserves_canonical_csr(scdblfinder_adata):
 
     assert matrix.format == "csr"
     assert genes[0] == "gene_0"
-    assert np.shares_memory(matrix.data, source.data)
+    for buffer in ("data", "indices", "indptr"):
+        assert np.shares_memory(getattr(matrix, buffer), getattr(source, buffer))
+
+
+@pytest.mark.parametrize(
+    ("dtype", "counts", "expected"),
+    [
+        ("uint16", [40_000, 40_000, 5], 80_000),
+        ("int32", [2, 3, 5], 5),
+        ("uint32", [2**32 - 1, 0, 5], 2**32 - 1),
+        ("uint32", [2**32 - 1, 1, 5], "fit in uint32"),
+        ("float64", [-1, 3, 5], "non-negative integer"),
+        ("float64", [0.5, 0.5, 5], "non-negative integer"),
+    ],
+)
+@pytest.mark.parametrize("format", ["csr", "csc"])
+def test_duplicate_counts_are_checked_without_mutating_input(
+    dtype, counts, expected, format
+):
+    np = pytest.importorskip("numpy")
+    ad = pytest.importorskip("anndata")
+    sparse = pytest.importorskip("scipy.sparse")
+    source = getattr(sparse, f"{format}_matrix")(
+        (np.array(counts, dtype=dtype), [1, 1, 0], [0, 3, 3]), shape=(2, 2)
+    )
+    before = [buffer.copy() for buffer in (source.data, source.indices, source.indptr)]
+    adata = ad.AnnData(X=source)
+    if isinstance(expected, str):
+        with pytest.raises(ValueError, match=expected):
+            _counts(adata, None)
+    else:
+        matrix, _ = _counts(adata, None)
+        assert matrix.has_canonical_format
+        assert matrix.data.tolist() == [5, expected]
+
+    assert adata.X is source
+    assert not source.has_canonical_format
+    for buffer, original in zip(
+        (source.data, source.indices, source.indptr), before, strict=True
+    ):
+        np.testing.assert_array_equal(buffer, original)
 
 
 def test_dense_counts_are_converted_without_changing_input(scdblfinder_adata):
@@ -215,7 +255,12 @@ def test_scdblfinder_functional(scdblfinder_adata):
 
 
 @pytest.mark.native
-def test_scdblfinder_matches_bixverse(scdblfinder_adata, tmp_path):
+@pytest.mark.parametrize(
+    "streaming, use_defaults", [(False, False), (True, False), (None, True)]
+)
+def test_scdblfinder_matches_bixverse(
+    scdblfinder_adata, tmp_path, streaming, use_defaults
+):
     bv = pytest.importorskip("bixverse")
     pl = pytest.importorskip("polars")
     np = pytest.importorskip("numpy")
@@ -251,21 +296,23 @@ def test_scdblfinder_matches_bixverse(scdblfinder_adata, tmp_path):
         qc=MinQualityParams(min_unique_genes=0, min_lib_size=0, min_cells=0),
         verbose=False,
     )
-    params = ScdblfinderParams(
-        n_genes=64,
-        no_pcs=12,
-        include_pcs=8,
-        n_iterations=2,
-        gbm_n_trees=20,
-        min_samples_leaf=5,
-        cv_folds=3,
-    )
+    params = None
+    if not use_defaults:
+        params = ScdblfinderParams(
+            n_genes=48,
+            no_pcs=12,
+            include_pcs=8,
+            n_iterations=2,
+            gbm_n_trees=20,
+            min_samples_leaf=5,
+            cv_folds=3,
+        )
     reference = bv.doublets.scdblfinder(
         reference_store,
-        scdblfinder_params=BixverseParams(**params.to_rust()),
+        scdblfinder_params=BixverseParams(**params.to_rust()) if params else None,
         return_features=True,
         seed=17,
-        streaming=False,
+        streaming=streaming,
         verbose=False,
     )
 
@@ -275,7 +322,7 @@ def test_scdblfinder_matches_bixverse(scdblfinder_adata, tmp_path):
         scdblfinder_params=params,
         return_features=True,
         seed=17,
-        streaming=False,
+        streaming=streaming,
         verbose=False,
     )
 
@@ -290,7 +337,71 @@ def test_scdblfinder_matches_bixverse(scdblfinder_adata, tmp_path):
         adata.obs["scDblFinder_cluster"], reference.cluster_labels
     )
     assert adata.uns["scDblFinder"]["threshold"] == pytest.approx(reference.threshold)
+    features = reference.features.drop("cell_id")
+    assert adata.uns["scDblFinder"]["feature_names"] == features.columns
+    assert adata.uns["scDblFinder"]["detected_doublet_rate"] == pytest.approx(
+        reference.detected_doublet_rate
+    )
     np.testing.assert_allclose(
         adata.obsm["scDblFinder_features"],
-        reference.features.drop("cell_id").to_numpy(),
+        features.to_numpy(),
     )
+
+
+@pytest.mark.native
+@pytest.mark.parametrize(
+    "dtype", ["float32", "float64", "int32", "int64", "uint16", "uint32"]
+)
+@pytest.mark.parametrize("index_dtype", ["int32", "int64"])
+def test_native_csr_dtypes(scdblfinder_adata, dtype, index_dtype):
+    from scbix import _scbix
+
+    counts = scdblfinder_adata.layers["counts"].astype(dtype)
+    counts.indices = counts.indices.astype(index_dtype)
+    counts.indptr = counts.indptr.astype(index_dtype)
+    params = ScdblfinderParams(
+        n_genes=30,
+        no_pcs=8,
+        include_pcs=5,
+        n_iterations=1,
+        gbm_n_trees=10,
+    ).to_rust()
+    result = _scbix.scdblfinder(counts, params, False, 42, False, 0)
+    assert len(result["predicted_doublets"]) == scdblfinder_adata.n_obs
+
+
+@pytest.mark.native
+def test_native_grouped_matches_independent_calls(scdblfinder_adata):
+    np = pytest.importorskip("numpy")
+    adata = scdblfinder_adata
+    adata.obs["batch"] = ["b", "a"] * 64
+    params = ScdblfinderParams(
+        n_genes=30,
+        no_pcs=8,
+        include_pcs=5,
+        n_iterations=1,
+        gbm_n_trees=10,
+        manual_threshold=0.3,
+    )
+    kwargs = dict(
+        scdblfinder_params=params,
+        manual_threshold=None,
+        n_genes=24,
+        streaming=True,
+        copy=True,
+        verbose=False,
+    )
+    with pytest.warns(UserWarning, match="fewer than 500"):
+        grouped = scdblfinder(adata, group_by="batch", **kwargs)
+    for group in ("a", "b"):
+        mask = adata.obs["batch"] == group
+        independent = scdblfinder(adata[mask], **kwargs)
+        np.testing.assert_array_equal(
+            grouped.obs.loc[mask, "scDblFinder_score"],
+            independent.obs["scDblFinder_score"],
+        )
+        resolved = grouped.uns["scDblFinder"]["params"][group]
+        assert resolved["n_genes"] == 24
+        assert resolved["manual_threshold"] is None
+        assert resolved["no_pcs"] == 8
+        assert resolved["gbm_n_trees"] == 10
