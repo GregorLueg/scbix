@@ -10,3 +10,8 @@ __pycache__/
 
 # mkdocs build output
 site/
+
+# scanpy dataset downloads
+data/
+docs/vignettes/data/
+.cache/

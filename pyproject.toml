@@ -73,6 +73,11 @@ extend-exclude = ["docs/vignettes/*.ipynb"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+# A bare expression at the end of a notebook cell is its displayed output;
+# markdown links cannot wrap; warning filters go above the imports that warn.
+"docs/vignettes/*.py" = ["B018", "E402", "E501"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["scbix"]
 

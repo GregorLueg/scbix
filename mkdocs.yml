@@ -1,5 +1,5 @@
 site_name: scbix
-site_description: Rust implementations of scDblFinder, SEACells, NEBULA and Sanity/Bonsai for AnnData.
+site_description: Rust implementations of single cell methods for AnnData, scanpy style.
 site_url: https://gregorlueg.github.io/scbix/
 repo_url: https://github.com/GregorLueg/scbix
 repo_name: GregorLueg/scbix
@@ -31,6 +31,8 @@ theme:
 
 nav:
   - Home: index.md
+  - Vignettes:
+      - UMAP and t-SNE: vignettes/embeddings.ipynb
   - API reference:
       - Tools: api/tl.md
 
@@ -49,6 +51,9 @@ markdown_extensions:
 
 plugins:
   - search
+  - mkdocs-jupyter:
+      execute: false
+      include: ["vignettes/*.ipynb"]
   - mkdocstrings:
       handlers:
         python:
