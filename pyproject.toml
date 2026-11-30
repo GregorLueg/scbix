@@ -53,9 +53,9 @@ vignettes = [
     "matplotlib>=3.8",
     "nbclient>=0.10",
     "nbformat>=5.10",
-    "scanpy>=1.10",
+    # 1.13 for the built-in `sc.pp.harmony_integrate`; it needs Python 3.13.
+    "scanpy[leiden]>=1.13; python_version >= '3.13'",
     "manifolds-rs[anndata]>=0.7.3",
-    "harmonypy>=2.1.0",
 ]
 
 [tool.maturin]

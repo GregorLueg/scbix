@@ -17,8 +17,11 @@ import warnings
 warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", message="IProgress not found")
 
+import tarfile
+from pathlib import Path
+from urllib.request import urlretrieve
+
 import anndata as ad
-import harmonypy
 import manifolds_rs as mf
 import matplotlib.pyplot as plt
 import scanpy as sc
@@ -115,54 +118,100 @@ plt.tight_layout()
 # `sc.pp.neighbors` records `use_rep` in `uns[key_added]["params"]` and
 # `sb.tl.umap` reads it back from there.
 #
-# For two real batches, concatenate PBMC 3k with scanpy's bundled
-# `pbmc68k_reduced`, two separate 10x runs, on their 208 shared genes, and
-# correct with [Harmony](https://github.com/slowkow/harmonypy).
+# Data: the two PBMC runs from the
+# [bixverse batch correction vignette](https://gregorlueg.github.io/bixverse-rs/vignettes/single_cell_batch_corrections/),
+# pbmc3k and pbmc4k. Same tissue, different 10x runs, sequencing depth and
+# cell numbers, so a clear batch effect. Raw counts, all genes.
 
 # %%
-# The two runs come with different annotations; map both to coarse lineages.
-LINEAGE = {
-    "B cells": "B",
-    "CD19+ B": "B",
-    "CD4 T cells": "CD4 T",
-    "CD4+/CD25 T Reg": "CD4 T",
-    "CD4+/CD45RA+/CD25- Naive T": "CD4 T",
-    "CD4+/CD45RO+ Memory": "CD4 T",
-    "CD8 T cells": "CD8 T",
-    "CD8+ Cytotoxic T": "CD8 T",
-    "CD8+/CD45RA+ Naive Cytotoxic": "CD8 T",
-    "NK cells": "NK",
-    "CD56+ NK": "NK",
-    "CD14+ Monocytes": "Monocyte",
-    "CD14+ Monocyte": "Monocyte",
-    "FCGR3A+ Monocytes": "Monocyte",
-    "Dendritic cells": "DC",
-    "Dendritic": "DC",
-    "Megakaryocytes": "Megakaryocyte",
-    "CD34+": "CD34+",
-}
-
-pbmc68k = sc.datasets.pbmc68k_reduced()
-adata.obs["cell_type"] = adata.obs["louvain"].astype(str).map(LINEAGE)
-pbmc68k.obs["cell_type"] = pbmc68k.obs["bulk_labels"].astype(str).map(LINEAGE)
-genes = adata.var_names.intersection(pbmc68k.var_names)
-
-merged = ad.concat(
-    {"pbmc3k": adata[:, genes], "pbmc68k": pbmc68k[:, genes]},
-    label="batch",
-    index_unique="-",
+DATA_URL = (
+    "https://github.com/GregorLueg/bixverse-data/releases/download/v1.0.0/"
+    "pbmc_batches.tar.gz"
 )
-sc.pp.pca(merged)
-merged.obsm["X_pca_harmony"] = harmonypy.run_harmony(
-    merged.obsm["X_pca"], merged.obs, "batch", random_state=0, verbose=False
-).Z_corr
+data_dir = Path("data")
+if not (data_dir / "pbmc_batches").exists():
+    data_dir.mkdir(exist_ok=True)
+    archive, _ = urlretrieve(DATA_URL, data_dir / "pbmc_batches.tar.gz")
+    with tarfile.open(archive) as tar:
+        tar.extractall(data_dir, filter="data")
 
-sc.pp.neighbors(merged)
-sc.pp.neighbors(merged, use_rep="X_pca_harmony", key_added="harmony")
+runs = {
+    name: ad.read_h5ad(data_dir / "pbmc_batches" / f"{name}.h5ad")
+    for name in ("pbmc3k", "pbmc4k")
+}
+# Ensembl IDs as the index: the two runs used different gene symbol releases.
+for run in runs.values():
+    run.var_names = run.var["ENSEMBL_ID"].astype(str)
+    run.obs = run.obs[[]]
+batches = ad.concat(runs, label="batch", index_unique="-", join="inner")
+batches.var["symbol"] = (
+    runs["pbmc3k"].var.loc[batches.var_names, "Symbol_TENx"].astype(str).values
+)
+batches
 
-sb.tl.umap(merged)
-sb.tl.umap(merged, neighbors_key="harmony", key_added="X_umap_harmony")
-merged.uns["X_umap_harmony"]["params"]["neighbors_key"]
+# %% [markdown]
+# Standard scanpy preprocessing, batch-aware HVGs, then Harmony on the PCA
+# with scanpy's own `sc.pp.harmony_integrate` (Harmony2 by default since 1.13).
+# It writes the corrected embedding to `obsm["pca_harmony"]`.
+
+# %%
+sc.pp.filter_cells(batches, min_genes=200)
+sc.pp.filter_genes(batches, min_cells=3)
+batches.var["mt"] = batches.var["symbol"].str.startswith("MT-")
+sc.pp.calculate_qc_metrics(batches, qc_vars=["mt"], inplace=True)
+batches = batches[batches.obs["pct_counts_mt"] < 10].copy()
+
+sc.pp.normalize_total(batches)
+sc.pp.log1p(batches)
+sc.pp.highly_variable_genes(batches, n_top_genes=2000, batch_key="batch")
+sc.pp.pca(batches, mask_var="highly_variable")
+sc.pp.harmony_integrate(batches, "obs.batch")
+
+# %% [markdown]
+# Two neighbour graphs: the default one on the uncorrected PCA, and one on the
+# Harmony embedding under `key_added="harmony"`. Then a UMAP on each.
+
+# %%
+sc.pp.neighbors(batches)
+sc.pp.neighbors(batches, use_rep="pca_harmony", key_added="harmony")
+
+sb.tl.umap(batches)
+sb.tl.umap(batches, neighbors_key="harmony", key_added="X_umap_harmony")
+batches.uns["harmony"]["params"]
+
+# %% [markdown]
+# ### Cell type labels
+#
+# Neither run comes annotated. As in the bixverse vignette: Leiden clusters on
+# the uncorrected graph, each scored on a handful of canonical PBMC markers and
+# named after the best-scoring set. Coarse on purpose, and the clusters carry
+# whatever the batch effect did to them. Good enough to see whether the
+# correction smears cell types together, not a ground truth. The "NK" set also
+# picks up cytotoxic CD8 T cells (GNLY, NKG7), hence the size of that group.
+
+# %%
+MARKERS = {
+    "T cells": ["CD3D", "CD3E", "IL7R", "CD8A"],
+    "B cells": ["MS4A1", "CD79A"],
+    "Monocytes": ["CD14", "LYZ", "FCGR3A"],
+    "NK": ["GNLY", "NKG7"],
+    "DC": ["FCER1A", "CD1C"],
+    "Platelets": ["PPBP"],
+}
+symbol_to_id = dict(zip(batches.var["symbol"], batches.var_names, strict=True))
+
+sc.tl.leiden(batches, resolution=1.0, key_added="leiden_uncorrected")
+for cell_type, genes in MARKERS.items():
+    sc.tl.score_genes(batches, [symbol_to_id[g] for g in genes], score_name=cell_type)
+cluster_scores = batches.obs.groupby("leiden_uncorrected", observed=True)[
+    list(MARKERS)
+].mean()
+batches.obs["cell_type"] = (
+    batches.obs["leiden_uncorrected"]
+    .map(cluster_scores.idxmax(axis=1))
+    .astype("category")
+)
+batches.obs["cell_type"].value_counts()
 
 # %%
 fig, axes = plt.subplots(2, 2, figsize=(12, 10))
@@ -172,7 +221,7 @@ for row, basis, label in [
 ]:
     for col, colour in enumerate(["batch", "cell_type"]):
         sc.pl.embedding(
-            merged,
+            batches,
             basis=basis,
             color=colour,
             ax=axes[row, col],

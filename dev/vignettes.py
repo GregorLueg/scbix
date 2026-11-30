@@ -4,8 +4,8 @@ The jupytext percent `.py` in `docs/vignettes/` is the source. `execute` runs
 it in a fresh kernel and writes the paired `.ipynb` with its outputs, which
 mkdocs-jupyter renders without executing. Run from the repo root:
 
-    uv run --group vignettes python dev/vignettes.py execute embeddings
-    uv run --group vignettes python dev/vignettes.py check
+    uv run --python 3.13 --group vignettes python dev/vignettes.py execute embeddings
+    uv run --python 3.13 --group vignettes python dev/vignettes.py check
 """
 
 import time
