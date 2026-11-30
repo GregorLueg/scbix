@@ -1,5 +1,8 @@
 """Rust implementations of single cell methods for AnnData.
 
-Public API lives in `scbix.tl`. Re-exports `__version__` and `gpu_available`
-from the extension.
+Public API lives in `scbix.tl`.
 """
+
+from ._scbix import __version__
+
+__all__ = ["__version__"]

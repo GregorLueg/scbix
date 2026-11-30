@@ -12,7 +12,7 @@ authors = [
     { name = "Thomas Sirchi", email = "thomasirchi@gmail.com" },
 ]
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.23", "scipy>=1.9", "anndata>=0.10", "beartype>=0.19"]
+dependencies = []
 dynamic = ["version"]
 classifiers = [
     "Programming Language :: Rust",
@@ -23,12 +23,6 @@ classifiers = [
 [project.urls]
 Documentation = "https://gregorlueg.github.io/scbix/"
 Repository = "https://github.com/GregorLueg/scbix"
-
-[project.optional-dependencies]
-# Lazy re-exports in `scbix.tl`; each raises an ImportError naming its extra.
-nebula = ["edge-rs[anndata]"]
-bonsai = ["bonsai-rs[anndata]"]
-all = ["scbix[nebula,bonsai]"]
 
 [dependency-groups]
 dev = [
