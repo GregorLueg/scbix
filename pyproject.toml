@@ -9,7 +9,7 @@ readme = "README.md"
 license = { text = "MIT" }
 authors = [
     { name = "Gregor Lueg", email = "gregorlueg@me.com" },
-    { name = "Thomas Sirchi" },
+    { name = "Thomas Sirchi", email = "thomasirchi@gmail.com" },
 ]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23", "scipy>=1.9", "anndata>=0.10", "beartype>=0.19"]
