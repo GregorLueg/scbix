@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "scbix"
-description = "Rust implementations of scDblFinder, SEACells, NEBULA and Sanity/Bonsai for AnnData."
+description = "Rust implementations of single cell methods for AnnData: UMAP and t-SNE via manifolds-rs, with scDblFinder, SEACells, NEBULA and Sanity/Bonsai to follow."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
@@ -12,7 +12,7 @@ authors = [
     { name = "Thomas Sirchi", email = "thomasirchi@gmail.com" },
 ]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["beartype>=0.19"]
 dynamic = ["version"]
 classifiers = [
     "Programming Language :: Rust",
@@ -24,18 +24,37 @@ classifiers = [
 Documentation = "https://gregorlueg.github.io/scbix/"
 Repository = "https://github.com/GregorLueg/scbix"
 
+[project.optional-dependencies]
+# `scbix.tl.umap` / `scbix.tl.tsne`.
+manifolds = ["manifolds-rs[anndata]>=0.7.3"]
+all = ["scbix[manifolds]"]
+
 [dependency-groups]
 dev = [
     "maturin>=1.15,<2.0",
     "pytest>=8",
     "ruff>=0.9",
     "ty>=0.0.1",
+    "manifolds-rs[anndata]>=0.7.3",
 ]
 # mkdocstrings reads the installed package: `maturin develop --release` first.
 docs = [
     "mkdocs>=1.6",
+    "mkdocs-jupyter>=0.25",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.27",
+    "manifolds-rs[anndata]>=0.7.3",
+]
+# Executes `docs/vignettes/*.py` into their `.ipynb` twins: `dev/vignettes.py`.
+vignettes = [
+    "click>=8.1",
+    "ipykernel>=6.29",
+    "jupytext>=1.16",
+    "matplotlib>=3.8",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "scanpy>=1.10",
+    "manifolds-rs[anndata]>=0.7.3",
 ]
 
 [tool.maturin]
@@ -48,6 +67,8 @@ include = ["scbix/py.typed", "scbix/*.pyi"]
 [tool.ruff]
 line-length = 88
 target-version = "py310"
+# The executed notebooks are generated from the jupytext sources next to them.
+extend-exclude = ["docs/vignettes/*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
