@@ -22,3 +22,4 @@ jobs:
     uses: GregorLueg/personal-actions/.github/workflows/python-docs.yml@v1
     with:
       working-directory: .
+      docs-deps: 'mkdocs mkdocs-jupyter mkdocs-material mkdocstrings[python] manifolds-rs[anndata]'
