@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "scbix"
-description = "Rust implementations of single cell methods for AnnData: UMAP and t-SNE via manifolds-rs, with scDblFinder, SEACells, NEBULA and Sanity/Bonsai to follow."
+description = "Rust implementations of single cell methods for AnnData: UMAP and t-SNE via manifolds-rs, and scDblFinder via Bixverse."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [

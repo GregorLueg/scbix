@@ -5,7 +5,6 @@
 
 use pyo3::prelude::*;
 
-mod convert;
 mod doublets;
 mod error;
 mod gpu;

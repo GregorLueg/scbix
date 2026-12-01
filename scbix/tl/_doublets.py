@@ -220,11 +220,6 @@ class ScdblfinderParams:
         return params
 
 
-def _resolve_streaming(n_cells: int, streaming: bool | None) -> bool:
-    """Match Bixverse's automatic gene-streaming threshold."""
-    return n_cells > 100_000 if streaming is None else streaming
-
-
 def _write_result(
     adata: AnnData,
     result: Mapping[str, Any],
@@ -234,7 +229,6 @@ def _write_result(
     layer: str | None,
     key_added: str,
     seed: int,
-    streaming: bool = False,
     return_features: bool = False,
     grouped: dict[str, Any] | None = None,
 ) -> None:
@@ -320,12 +314,11 @@ def _write_result(
         "params": params.to_rust(n_cells=n_obs),
         "layer": layer,
         "seed": seed,
-        "streaming": streaming,
         "return_features": return_features,
         "feature_names": feature_names,
         **summary,
     }
-    if return_features:
+    if feature_mat is not None:
         adata.obsm[feature_key] = feature_mat
     elif feature_key in adata.obsm:
         del adata.obsm[feature_key]
@@ -351,15 +344,13 @@ def scdblfinder(
     k: int | _Unset = _Unset.VALUE,
     return_features: bool = False,
     group_by: str | None = None,
-    streaming: bool | None = None,
     seed: int = 42,
     verbose: bool | int = True,
 ) -> AnnData | None:
     """Call doublets on an AnnData count matrix using Bixverse scDblFinder.
 
     Explicit algorithm keywords override the matching configuration fields.
-    Do not mutate the underlying sparse buffers, including through aliases or
-    from other threads, while native execution is in progress.
+    Keep the input stable while scbix validates and snapshots the count buffers.
 
     Args:
         adata: In-memory AnnData with raw integer counts.
@@ -370,7 +361,6 @@ def scdblfinder(
             ``bixverse.params.ScdblfinderParams``. ``None`` uses its defaults.
         return_features: Store classifier features in ``obsm``.
         group_by: Observation column defining independent sample runs.
-        streaming: Stream gene selection; ``None`` enables it above 100,000 cells.
         seed: Random seed.
         verbose: ``False``/``0`` for silent, ``True``/``1`` for progress, or ``2``
             for detailed progress.
@@ -400,8 +390,6 @@ def scdblfinder(
     ):
         if not isinstance(value, bool):
             raise TypeError(f"{name} must be bool")
-    if streaming is not None and not isinstance(streaming, bool):
-        raise TypeError("streaming must be bool or None")
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValueError("seed must be a non-negative integer")
     if not isinstance(verbose, (bool, int)) or not 0 <= verbose <= 2:
@@ -438,7 +426,6 @@ def scdblfinder(
             params.to_rust(n_cells=n_cells),
             return_features,
             seed,
-            _resolve_streaming(n_cells, streaming),
             level,
         )
 
@@ -458,10 +445,6 @@ def scdblfinder(
         grouped.update(
             group_by=group_by,
             params={g: params.to_rust(n_cells=len(rows)) for g, rows in groups.items()},
-            streaming={
-                g: _resolve_streaming(len(rows), streaming)
-                for g, rows in groups.items()
-            },
         )
 
     target = adata.copy() if copy else adata
@@ -473,7 +456,6 @@ def scdblfinder(
         layer=layer,
         key_added=key_added,
         seed=seed,
-        streaming=_resolve_streaming(adata.n_obs, streaming),
         return_features=return_features,
         grouped=grouped,
     )
@@ -525,7 +507,7 @@ def _combine_groups(groups, results, genes, return_features):
             )
         combined[key] = np.concatenate(values)[order]
 
-    metadata = {
+    metadata: dict[str, Any] = {
         key: {g: float(r[key]) for g, r in results.items()}
         for key in ("threshold", "detected_doublet_rate")
     }

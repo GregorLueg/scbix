@@ -35,14 +35,6 @@ def test_fast_cluster_centroid_default():
     assert params.to_rust()["n_centroids"] is None
 
 
-def test_streaming_matches_bixverse_threshold():
-    from scbix.tl._doublets import _resolve_streaming
-
-    assert _resolve_streaming(100_000, None) is False
-    assert _resolve_streaming(100_001, None) is True
-    assert _resolve_streaming(10, True) is True
-
-
 @pytest.mark.parametrize(
     "kwargs", [{"heterotypic_bias": 1.1}, {"n_genes": 0}, {"knn_method": "bad"}]
 )
@@ -51,13 +43,15 @@ def test_parameter_ranges(kwargs):
         ScdblfinderParams(**kwargs)
 
 
-def test_sparse_counts_validation_preserves_canonical_csr(scdblfinder_adata):
+@pytest.mark.parametrize("sparse_format", ["csr", "csc"])
+def test_sparse_counts_preserve_format(scdblfinder_adata, sparse_format):
     np = pytest.importorskip("numpy")
-    source = scdblfinder_adata.layers["counts"]
+    source = scdblfinder_adata.layers["counts"].asformat(sparse_format)
+    scdblfinder_adata.layers["counts"] = source
 
     matrix, genes = _counts(scdblfinder_adata, "counts")
 
-    assert matrix.format == "csr"
+    assert matrix.format == sparse_format
     assert genes[0] == "gene_0"
     for buffer in ("data", "indices", "indptr"):
         assert np.shares_memory(getattr(matrix, buffer), getattr(source, buffer))
@@ -102,6 +96,19 @@ def test_duplicate_counts_are_checked_without_mutating_input(
         np.testing.assert_array_equal(buffer, original)
 
 
+@pytest.mark.parametrize("sparse_format", ["csr", "csc"])
+@pytest.mark.parametrize("buffer", ["indices", "indptr"])
+def test_malformed_compressed_counts_rejected_before_grouping(
+    scdblfinder_adata, sparse_format, buffer
+):
+    adata = scdblfinder_adata
+    counts = adata.layers["counts"].asformat(sparse_format).copy()
+    adata.layers["counts"] = counts
+    getattr(counts, buffer)[-1] = -1
+    with pytest.raises(ValueError, match="invalid compressed sparse count buffers"):
+        scdblfinder(adata, group_by="batch", verbose=False)
+
+
 def test_dense_counts_are_converted_without_changing_input(scdblfinder_adata):
     np = pytest.importorskip("numpy")
     dense = scdblfinder_adata.copy()
@@ -140,7 +147,7 @@ def test_grouping_order_and_copy(scdblfinder_adata, monkeypatch, copy):
     adata.layers["counts"] = counts.tocsr()
     sizes = []
 
-    def native(matrix, params, features, seed, streaming, verbose):
+    def native(matrix, params, features, seed, verbose):
         values = matrix[:, 0].toarray().ravel()
         sizes.append((len(values), params["n_centroids"], seed, verbose))
         return dict(
@@ -243,23 +250,62 @@ def test_write_result_uses_obs_and_uns_conventions(scdblfinder_adata):
 
 @pytest.mark.native
 def test_scdblfinder_functional(scdblfinder_adata):
-    from scbix import _scbix
-
-    if not hasattr(_scbix, "scdblfinder"):
-        pytest.skip("await the shared borrowed sparse reader and native binding")
-
-    result = scdblfinder(scdblfinder_adata, layer="counts", verbose=False)
-    assert result is None
-    assert "scDblFinder" in scdblfinder_adata.obs
-    assert "scDblFinder" in scdblfinder_adata.uns
+    np = pytest.importorskip("numpy")
+    adata = scdblfinder_adata
+    before = adata.copy()
+    assert scdblfinder(adata, layer="counts", verbose=False) is None
+    repeated = scdblfinder(before, layer="counts", verbose=False, copy=True)
+    for name in ("scDblFinder", "scDblFinder_score"):
+        np.testing.assert_array_equal(adata.obs[name], repeated.obs[name])
+    assert adata.obs_names.equals(before.obs_names)
+    assert adata.var.equals(before.var)
+    for matrix, original in (
+        (adata.X, before.X),
+        (adata.layers["counts"], before.layers["counts"]),
+    ):
+        for attr in ("data", "indices", "indptr"):
+            np.testing.assert_array_equal(
+                getattr(matrix, attr), getattr(original, attr)
+            )
 
 
 @pytest.mark.native
-@pytest.mark.parametrize(
-    "streaming, use_defaults", [(False, False), (True, False), (None, True)]
-)
+def test_native_snapshot_does_not_call_replaceable_python_constructor(
+    scdblfinder_adata, monkeypatch
+):
+    np = pytest.importorskip("numpy")
+    from scbix import _scbix
+
+    def unexpected_array(*args, **kwargs):
+        pytest.fail("native snapshot must allocate its own NumPy buffers")
+
+    monkeypatch.setattr(np, "array", unexpected_array)
+    result = _scbix.scdblfinder(
+        scdblfinder_adata.layers["counts"], ScdblfinderParams().to_rust(), False, 42, 0
+    )
+    assert len(result["doublet_scores"]) == scdblfinder_adata.n_obs
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("sparse_format", ["csr", "csc"])
+def test_native_rejects_malformed_sparse_buffers(scdblfinder_adata, sparse_format):
+    from scbix import _scbix
+
+    counts = scdblfinder_adata.layers["counts"].asformat(sparse_format).copy()
+    params = ScdblfinderParams().to_rust()
+    counts.indices[0] = -1
+    with pytest.raises(ValueError, match="indices must be in range"):
+        _scbix.scdblfinder(counts, params, False, 42, 0)
+    counts.indptr[0] = -1
+    with pytest.raises(ValueError, match="invalid sparse offset"):
+        _scbix.scdblfinder(counts, params, False, 42, 0)
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("sparse_format", ["csr", "csc"])
+@pytest.mark.parametrize("use_defaults", [False, True])
 def test_scdblfinder_matches_bixverse(
-    scdblfinder_adata, tmp_path, streaming, use_defaults
+    scdblfinder_adata, tmp_path, sparse_format, use_defaults
 ):
     bv = pytest.importorskip("bixverse")
     pl = pytest.importorskip("polars")
@@ -267,11 +313,6 @@ def test_scdblfinder_matches_bixverse(
     sparse = pytest.importorskip("scipy.sparse")
     from bixverse.params import MinQualityParams
     from bixverse.params import ScdblfinderParams as BixverseParams
-
-    from scbix import _scbix
-
-    if not hasattr(_scbix, "scdblfinder"):
-        pytest.skip("await the shared borrowed sparse reader and native binding")
 
     adata = scdblfinder_adata.copy()
     counts = sparse.csr_matrix(adata.layers["counts"])
@@ -312,17 +353,17 @@ def test_scdblfinder_matches_bixverse(
         scdblfinder_params=BixverseParams(**params.to_rust()) if params else None,
         return_features=True,
         seed=17,
-        streaming=streaming,
+        streaming=True,
         verbose=False,
     )
 
+    adata.layers["counts"] = counts.asformat(sparse_format)
     result = scdblfinder(
         adata,
         layer="counts",
         scdblfinder_params=params,
         return_features=True,
         seed=17,
-        streaming=streaming,
         verbose=False,
     )
 
@@ -353,12 +394,12 @@ def test_scdblfinder_matches_bixverse(
     "dtype", ["float32", "float64", "int32", "int64", "uint16", "uint32"]
 )
 @pytest.mark.parametrize("index_dtype", ["int32", "int64"])
-def test_native_csr_dtypes(scdblfinder_adata, dtype, index_dtype):
+@pytest.mark.parametrize("offset_dtype", ["int32", "int64"])
+def test_native_sparse_dtypes(scdblfinder_adata, dtype, index_dtype, offset_dtype):
     from scbix import _scbix
 
-    counts = scdblfinder_adata.layers["counts"].astype(dtype)
-    counts.indices = counts.indices.astype(index_dtype)
-    counts.indptr = counts.indptr.astype(index_dtype)
+    np = pytest.importorskip("numpy")
+    csr = scdblfinder_adata.layers["counts"].astype(dtype)
     params = ScdblfinderParams(
         n_genes=30,
         no_pcs=8,
@@ -366,14 +407,29 @@ def test_native_csr_dtypes(scdblfinder_adata, dtype, index_dtype):
         n_iterations=1,
         gbm_n_trees=10,
     ).to_rust()
-    result = _scbix.scdblfinder(counts, params, False, 42, False, 0)
-    assert len(result["predicted_doublets"]) == scdblfinder_adata.n_obs
+    results = []
+    for counts in (csr, csr.tocsc()):
+        counts.indices = counts.indices.astype(index_dtype)
+        counts.indptr = counts.indptr.astype(offset_dtype)
+        before = tuple(x.copy() for x in (counts.data, counts.indices, counts.indptr))
+        result = _scbix.scdblfinder(counts, params, False, 42, 0)
+        assert len(result["predicted_doublets"]) == scdblfinder_adata.n_obs
+        for array, expected in zip(
+            (counts.data, counts.indices, counts.indptr), before, strict=True
+        ):
+            np.testing.assert_array_equal(array, expected)
+        results.append(result)
+
+    for key in ("predicted_doublets", "doublet_scores"):
+        np.testing.assert_array_equal(results[0][key], results[1][key])
 
 
 @pytest.mark.native
-def test_native_grouped_matches_independent_calls(scdblfinder_adata):
+@pytest.mark.parametrize("sparse_format", ["csr", "csc"])
+def test_native_grouped_matches_independent_calls(scdblfinder_adata, sparse_format):
     np = pytest.importorskip("numpy")
     adata = scdblfinder_adata
+    adata.layers["counts"] = adata.layers["counts"].asformat(sparse_format)
     adata.obs["batch"] = ["b", "a"] * 64
     params = ScdblfinderParams(
         n_genes=30,
@@ -387,7 +443,6 @@ def test_native_grouped_matches_independent_calls(scdblfinder_adata):
         scdblfinder_params=params,
         manual_threshold=None,
         n_genes=24,
-        streaming=True,
         copy=True,
         verbose=False,
     )

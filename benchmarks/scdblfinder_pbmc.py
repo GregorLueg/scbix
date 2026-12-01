@@ -1,4 +1,4 @@
-"""Compare scbix and Bixverse 0.4.0 on raw 10x PBMC counts (Linux)."""
+"""Compare scbix and Bixverse on raw 10x PBMC counts (Linux)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from pathlib import Path
 from time import perf_counter
 
 SEED = 42
+BIXVERSE_VERSION = "0.4.1"
 
 
 def read_10x(path):
@@ -100,7 +101,8 @@ def worker(mode, work, rate):
     import numpy as np
 
     load_start = perf_counter()
-    if mode in {"prepare", "scbix"}:
+    is_scbix = mode in {"scbix_csr", "scbix_csc"}
+    if mode == "prepare" or is_scbix:
         from scipy import sparse
 
         with np.load(work / "input.npz") as f:
@@ -108,10 +110,12 @@ def worker(mode, work, rate):
                 (f["data"], f["indices"], f["indptr"]), shape=tuple(f["shape"])
             )
             cells, genes, captures = f["cells"], f["genes"], f["captures"]
-    if mode != "scbix":
+        if mode == "scbix_csc":
+            matrix = matrix.tocsc()
+    if not is_scbix:
         import bixverse as bv
 
-        assert bv.__version__ == "0.4.0", bv.__version__
+        assert bv.__version__ == BIXVERSE_VERSION, bv.__version__
     if mode == "prepare":
         import polars as pl
         from bixverse.params import MinQualityParams
@@ -146,7 +150,7 @@ def worker(mode, work, rate):
             assert (raw != matrix[start:stop]).nnz == 0
     else:
         native_s = 0.0
-        if mode == "scbix":
+        if is_scbix:
             import anndata as ad
             import pandas as pd
 
@@ -178,7 +182,7 @@ def worker(mode, work, rate):
         extension.scdblfinder = timed
         group_by = "capture" if grouped else None
         start = perf_counter()
-        if mode == "scbix":
+        if is_scbix:
             kwargs = {} if rate is None else {"expected_doublet_rate": rate}
             scbix.tl.scdblfinder(
                 obj, layer=None, group_by=group_by, seed=SEED, verbose=False, **kwargs
@@ -218,10 +222,10 @@ def worker(mode, work, rate):
     (work / f"{mode}.json").write_text(json.dumps(report))
 
 
-def compare(work):
+def compare(work, left, right):
     import numpy as np
 
-    with np.load(work / "scbix.npz") as a, np.load(work / "bixverse.npz") as b:
+    with np.load(work / f"{left}.npz") as a, np.load(work / f"{right}.npz") as b:
         np.testing.assert_array_equal(a["cells"], b["cells"])
         x, y = a["scores"].astype(float), b["scores"].astype(float)
         diff = np.abs(x - y)
@@ -241,7 +245,9 @@ def main():
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--output", type=Path)
-    p.add_argument("--worker", choices=["prepare", "scbix", "bixverse"])
+    p.add_argument(
+        "--worker", choices=["prepare", "scbix_csr", "scbix_csc", "bixverse"]
+    )
     p.add_argument("--work", type=Path)
     p.add_argument("--rate", type=float)
     args = p.parse_args()
@@ -300,14 +306,15 @@ def main():
             for rate in (None, 0.10):
                 for repeat in range(args.repeat):
                     modes = (
-                        ("scbix", "bixverse")
+                        ("scbix_csr", "scbix_csc", "bixverse")
                         if repeat % 2 == 0
-                        else ("bixverse", "scbix")
+                        else ("bixverse", "scbix_csc", "scbix_csr")
                     )
                     result = {mode: run(mode, rate) for mode in modes}
-                    result["scbix"]["end_to_end_s"] = (
-                        result["scbix"]["input_s"] + result["scbix"]["execute_s"]
-                    )
+                    for mode in ("scbix_csr", "scbix_csc"):
+                        result[mode]["end_to_end_s"] = (
+                            result[mode]["input_s"] + result[mode]["execute_s"]
+                        )
                     result["bixverse"]["end_to_end_s"] = (
                         prep["input_s"]
                         + prep["prepare_s"]
@@ -321,7 +328,11 @@ def main():
                         **shape,
                         preparation=prep,
                         **result,
-                        **compare(work),
+                        concordance={
+                            "csr_vs_bixverse": compare(work, "scbix_csr", "bixverse"),
+                            "csc_vs_bixverse": compare(work, "scbix_csc", "bixverse"),
+                            "csr_vs_csc": compare(work, "scbix_csr", "scbix_csc"),
+                        },
                     )
                     records.append(record)
                     args.output.write_text(
@@ -329,6 +340,7 @@ def main():
                             {
                                 "seed": SEED,
                                 "threads": args.threads,
+                                "cpu_affinity": sorted(os.sched_getaffinity(0)),
                                 "sha256": hashes,
                                 "records": records,
                             },

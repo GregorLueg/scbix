@@ -7,6 +7,5 @@ def scdblfinder(
     params: dict[str, object],
     return_features: bool,
     seed: int,
-    streaming: bool,
     verbose: int,
 ) -> dict[str, object]: ...

@@ -1,57 +1,85 @@
 //! Python entry point for Bixverse scDblFinder.
 
 use bixverse_sc::sc_processing::scdblfinder::{ScDblFinder, ScDblFinderParams, ScDblFinderResult};
+use bixverse_sc_data::store::in_memory::{InMemoryCounts, NormLayer};
 use num_traits::ToPrimitive;
-use numpy::{Element, IntoPyArray, PyReadonlyArray1, ndarray::Array2};
+use numpy::{
+    Element, IntoPyArray, PyArray1, PyArrayMethods, PyUntypedArrayMethods, ndarray::Array2,
+};
 use pyo3::{
     exceptions::{PyTypeError, PyValueError},
     prelude::*,
     types::PyDict,
 };
 
-use crate::convert::BorrowedCsr;
-
 // Store normalization uses the Bixverse ingest default, independently of the
 // selected-gene normalization performed by scDblFinder.
 const STORE_TARGET: f32 = 10_000.0;
 
 fn run_typed<T, I>(
-    py: Python<'_>,
-    data: PyReadonlyArray1<'_, T>,
-    indices: PyReadonlyArray1<'_, I>,
-    indptr: PyReadonlyArray1<'_, I>,
-    shape: (usize, usize),
+    data: &Bound<'_, PyArray1<T>>,
+    indices: &Bound<'_, PyArray1<I>>,
+    offsets: Vec<usize>,
+    layout: (bool, (usize, usize)),
     params: ScDblFinderParams,
     seed: usize,
-    streaming: bool,
     verbose: usize,
 ) -> PyResult<ScDblFinderResult>
 where
-    T: Element + Copy + ToPrimitive + Sync,
-    I: Element + Copy + TryInto<usize> + Sync,
+    T: Element + Copy + ToPrimitive + Send + Sync,
+    I: Element + Copy + ToPrimitive + Send + Sync,
 {
-    let values = data.as_slice()?;
+    let py = data.py();
+    let (is_csr, shape) = layout;
+    let values = snapshot(data)?;
+    let indices = snapshot(indices)?;
+    let values = values.readonly();
+    let indices = indices.readonly();
+    let values = values.as_slice()?;
     let indices = indices.as_slice()?;
-    let offsets = indptr.as_slice()?;
     py.detach(|| {
-        let matrix = BorrowedCsr::new(
+        let matrix = InMemoryCounts::new(
             values,
             indices,
-            offsets.iter().map(|&i| i.try_into().ok()),
+            offsets,
+            is_csr,
             shape,
-            STORE_TARGET,
+            NormLayer::Derived {
+                target_size: STORE_TARGET,
+            },
+            None,
         )
-        .map_err(str::to_owned)?;
+        .map_err(|err| err.to_string())?;
         ScDblFinder::new(
-            &matrix.reader(false),
-            &matrix.reader(true),
+            &matrix.genes(),
+            &matrix.cells(),
             params,
             &(0..shape.0).collect::<Vec<_>>(),
         )
-        .run(seed, streaming, verbose)
+        .run(seed, true, verbose)
         .map_err(|err| err.to_string())
     })
     .map_err(PyValueError::new_err)
+}
+
+fn snapshot<'py, T: Element>(array: &Bound<'py, PyArray1<T>>) -> PyResult<Bound<'py, PyArray1<T>>> {
+    // NumPy copies into a fresh base array before Rust borrows the memory.
+    let copy = PyArray1::zeros(array.py(), array.len(), false);
+    array.copy_to(&copy)?;
+    Ok(copy)
+}
+
+fn sparse_offsets<I>(indptr: &Bound<'_, PyArray1<I>>) -> PyResult<Vec<usize>>
+where
+    I: Element + Copy + TryInto<usize>,
+{
+    snapshot(indptr)?
+        .readonly()
+        .as_slice()?
+        .iter()
+        .map(|&offset| offset.try_into())
+        .collect::<Result<Vec<usize>, _>>()
+        .map_err(|_| PyValueError::new_err("invalid sparse offset"))
 }
 
 #[pyfunction]
@@ -61,7 +89,6 @@ pub(crate) fn scdblfinder<'py>(
     params: &Bound<'py, PyDict>,
     return_features: bool,
     seed: usize,
-    streaming: bool,
     verbose: usize,
 ) -> PyResult<Bound<'py, PyDict>> {
     let params_json: String = py
@@ -72,29 +99,48 @@ pub(crate) fn scdblfinder<'py>(
         serde_json::from_str(&params_json).map_err(|err| PyValueError::new_err(err.to_string()))?;
     params.return_features = return_features;
 
-    let shape = counts.getattr("shape")?.extract()?;
+    let shape: (usize, usize) = counts.getattr("shape")?.extract()?;
+    if shape.0 == 0 || shape.1 == 0 || shape.0 == usize::MAX || shape.1 == usize::MAX {
+        return Err(PyValueError::new_err("invalid sparse shape"));
+    }
+    let is_csr = match counts.getattr("format")?.extract::<String>()?.as_str() {
+        "csr" => true,
+        "csc" => false,
+        _ => return Err(PyTypeError::new_err("expected CSR or CSC counts")),
+    };
     let values = counts.getattr("data")?;
     let indices = counts.getattr("indices")?;
     let indptr = counts.getattr("indptr")?;
+    let offsets = if let Ok(offsets) = indptr.cast::<PyArray1<i32>>() {
+        sparse_offsets(offsets)
+    } else if let Ok(offsets) = indptr.cast::<PyArray1<i64>>() {
+        sparse_offsets(offsets)
+    } else {
+        Err(PyTypeError::new_err(
+            "sparse offsets must be int32 or int64",
+        ))
+    }?;
     macro_rules! dispatch {
-        ($index:ty, $($value:ty),+) => {{
+        ($indices:expr, $($value:ty),+) => {{
             $(
-                if let Ok(data) = values.extract::<PyReadonlyArray1<$value>>() {
-                    run_typed::<$value, $index>(
-                        py, data, indices.extract()?, indptr.extract()?, shape,
-                        params, seed, streaming, verbose,
+                if let Ok(data) = values.cast::<PyArray1<$value>>() {
+                    run_typed(
+                        data, $indices, offsets, (is_csr, shape),
+                        params, seed, verbose,
                     )
                 } else
             )+
-            { Err(PyTypeError::new_err("unsupported CSR count dtype")) }
+            { Err(PyTypeError::new_err("unsupported sparse count dtype")) }
         }};
     }
-    let res = if indices.extract::<PyReadonlyArray1<i32>>().is_ok() {
-        dispatch!(i32, f32, f64, i32, i64, u16, u32)
-    } else if indices.extract::<PyReadonlyArray1<i64>>().is_ok() {
-        dispatch!(i64, f32, f64, i32, i64, u16, u32)
+    let res = if let Ok(indices) = indices.cast::<PyArray1<i32>>() {
+        dispatch!(indices, f32, f64, i32, i64, u16, u32)
+    } else if let Ok(indices) = indices.cast::<PyArray1<i64>>() {
+        dispatch!(indices, f32, f64, i32, i64, u16, u32)
     } else {
-        Err(PyTypeError::new_err("CSR indices must be int32 or int64"))
+        Err(PyTypeError::new_err(
+            "sparse indices must be int32 or int64",
+        ))
     }?;
 
     let out = PyDict::new(py);

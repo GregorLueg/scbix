@@ -6,11 +6,13 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from anndata import AnnData
-    from scipy.sparse import csr_matrix
+    from scipy.sparse import csc_array, csc_matrix, csr_array, csr_matrix
 
 
-def _counts(adata: AnnData, layer: str | None) -> tuple[csr_matrix, tuple[str, ...]]:
-    """Resolve an AnnData count matrix to CSR without changing the input."""
+def _counts(
+    adata: AnnData, layer: str | None
+) -> tuple[csr_matrix | csc_matrix | csr_array | csc_array, tuple[str, ...]]:
+    """Resolve AnnData counts to canonical CSR or CSC without changing the input."""
     try:
         import numpy as np
         from anndata import AnnData as AnnDataType
@@ -41,7 +43,7 @@ def _counts(adata: AnnData, layer: str | None) -> tuple[csr_matrix, tuple[str, .
         raise ValueError(f"the selected matrix for layer={layer!r} is empty")
     if not sparse.issparse(matrix):
         matrix = np.asarray(matrix)
-    if matrix.ndim != 2:
+    if len(matrix.shape) != 2:
         raise ValueError("the selected count matrix must be two-dimensional")
 
     n_obs, n_vars = matrix.shape
@@ -49,27 +51,51 @@ def _counts(adata: AnnData, layer: str | None) -> tuple[csr_matrix, tuple[str, .
         raise ValueError("the selected count matrix must have cells and genes")
     if len(var_names) != n_vars:
         raise ValueError("the selected count matrix does not match its var names")
-    if not sparse.issparse(matrix):
+    if isinstance(
+        matrix,
+        (sparse.csr_matrix, sparse.csr_array, sparse.csc_matrix, sparse.csc_array),
+    ):
+        major, minor = (n_obs, n_vars) if matrix.format == "csr" else (n_vars, n_obs)
+        offsets, indices = matrix.indptr, matrix.indices
+        # SciPy's sparse kernels assume valid offsets, including when checking order.
+        if (
+            matrix.data.ndim != 1
+            or offsets.ndim != 1
+            or indices.ndim != 1
+            or offsets.size != major + 1
+            or offsets[0] != 0
+            or offsets[-1] != indices.size
+            or indices.size != matrix.data.size
+            or np.any(offsets[1:] < offsets[:-1])
+            or (indices.size and (indices.min() < 0 or indices.max() >= minor))
+        ):
+            raise ValueError("invalid compressed sparse count buffers")
+        if matrix.has_canonical_format:
+            _validate_count_values(matrix.data)
+            return matrix, tuple(map(str, var_names))
+    if isinstance(matrix, np.ndarray):
         _validate_count_values(matrix)
-        csr = sparse.csr_matrix(matrix)
-    elif matrix.format in {"csr", "csc"} and matrix.has_canonical_format:
-        _validate_count_values(matrix.data)
-        csr = sparse.csr_matrix(matrix, copy=False)
+        matrix = sparse.csr_matrix(matrix)
     else:
-        # COO exposes the stored entries before CSR conversion sums duplicates.
-        entries = matrix.tocoo(copy=False)
+        # COO exposes the stored entries before compression sums duplicates.
+        entries = sparse.coo_matrix(matrix, copy=False)
         _validate_count_values(entries.data)
         if entries.nnz >= 2**32:
             raise ValueError("the count matrix has too many stored entries")
         # At most (2**32 - 1) entries, each at most 2**32 - 1, fit in uint64.
-        csr = sparse.csr_matrix(
+        constructor = (
+            sparse.csc_matrix
+            if isinstance(matrix, (sparse.csc_matrix, sparse.csc_array))
+            else sparse.csr_matrix
+        )
+        matrix = constructor(
             (entries.data.astype(np.uint64), (entries.row, entries.col)),
             shape=entries.shape,
         )
-        _validate_count_values(csr.data)
-        csr = csr.astype(np.uint32, copy=False)
+        _validate_count_values(matrix.data)
+        matrix = matrix.astype(np.uint32, copy=False)
 
-    return csr, tuple(map(str, var_names))
+    return matrix, tuple(map(str, var_names))
 
 
 def _validate_count_values(values) -> None:

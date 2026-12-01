@@ -48,7 +48,8 @@ them. Everything else the manifolds-rs estimators take goes through as keyword
 arguments.
 
 Install the AnnData extra with `pip install "scbix[anndata]"` and see the
-[API documentation](docs/api/tl.md) for `scbix.tl.scdblfinder`.
+[API documentation](docs/api/tl.md) for `scbix.tl.scdblfinder`. It accepts CSR and
+CSC raw counts directly and can score captures independently via `group_by`.
 
 ## Docs
 

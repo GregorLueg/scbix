@@ -19,11 +19,10 @@ cover the estimators and every keyword argument passed through.
 Install AnnData support with `pip install "scbix[anndata]"`. The public entry
 point follows Scanpy's `scbix.tl` namespace and reads raw counts from
 `adata.layers["counts"]` by default. Use `layer=None` for `adata.X`, a layer name
-for another layer. Native CSR accepts float32, float64, int32, int64, uint16,
-and uint32 counts, with int32 or int64 sparse indices and offsets. Counts
-must be finite nonnegative integers that fit in uint32. Do not mutate the
-underlying sparse buffers, including through aliases or from other threads,
-while native execution is in progress.
+for another layer. Native CSR and CSC accept float32, float64, int32, int64, uint16,
+and uint32 counts. Sparse indices and offsets can each be int32 or int64.
+Counts must be finite nonnegative integers that fit in uint32. Keep the input stable while scbix validates and snapshots the count buffers.
+Bixverse reads and normalises the snapshots in their original sparse format.
 
 ```python
 import scbix
@@ -32,6 +31,7 @@ from scbix.tl import ScdblfinderParams
 scbix.tl.scdblfinder(
     adata,
     layer="counts",
+    group_by="capture_id",
     expected_doublet_rate=0.08,
     scdblfinder_params=ScdblfinderParams(gbm_n_trees=150),
     seed=42,
@@ -48,8 +48,8 @@ otherwise the function mutates `adata` and returns `None`.
 
 `ScdblfinderParams` mirrors Bixverse Python field names and defaults. When
 `fast_cluster=True` and `n_centroids=None`, it resolves to
-`int(sqrt(n_cells) * 4)`. `streaming=None` enables gene streaming above 100,000
-cells. The complete parameter fields and defaults are shown in the API below.
+`int(sqrt(n_cells) * 4)`. The complete parameter fields and defaults are shown
+in the API below.
 Set `group_by` to a column in `adata.obs` to score each sample or capture
 independently. Groups under 50 cells are rejected and groups under 500 cells
 warn. Results retain the original observation order, cluster labels are
