@@ -565,3 +565,17 @@ def test_native_grouped_matches_independent_calls(scdblfinder_adata, sparse_form
         assert resolved["manual_threshold"] is None
         assert resolved["no_pcs"] == 8
         assert resolved["gbm_n_trees"] == 10
+
+
+@pytest.mark.native
+def test_layer_accessors_match_string_inputs(scdblfinder_adata):
+    acc = pytest.importorskip("anndata.acc")
+    adata = scdblfinder_adata
+    for accessor, key in ((acc.A.X, None), (acc.A.layers["counts"], "counts")):
+        actual = scdblfinder(adata, layer=accessor, copy=True, verbose=False)
+        expected = scdblfinder(adata, layer=key, copy=True, verbose=False)
+        assert actual is not None and expected is not None
+        np.testing.assert_array_equal(
+            actual.obs["scDblFinder_score"], expected.obs["scDblFinder_score"]
+        )
+        assert actual.uns["scDblFinder"]["layer"] == key

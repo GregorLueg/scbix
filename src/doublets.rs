@@ -71,14 +71,15 @@ enum CountBuffer<'py> {
 const INVALID_COUNTS: &str =
     "scDblFinder requires finite, non-negative integer counts that fit in uint32";
 
+/// Convert a count only if it represents an exact unsigned integer.
+fn checked_count(value: f64) -> Option<u32> {
+    (value.fract() == 0.0).then(|| value.to_u32()).flatten()
+}
+
 fn count_values<'py, T: Element + Copy + ToPrimitive>(
     array: &Bound<'py, PyArray1<T>>,
 ) -> PyResult<Bound<'py, PyArray1<u32>>> {
-    let values = convert(
-        array,
-        |v| v.to_f64().filter(|x| x.fract() == 0.0)?.to_u32(),
-        INVALID_COUNTS,
-    )?;
+    let values = convert(array, |v| checked_count(v.to_f64()?), INVALID_COUNTS)?;
     Ok(values.into_pyarray(array.py()))
 }
 
@@ -197,4 +198,25 @@ pub(crate) fn scdblfinder<'py>(
         out.set_item("feature_mat", matrix.into_pyarray(py))?;
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::checked_count;
+
+    #[test]
+    fn rejects_lossy_count_conversion() {
+        for value in [
+            -1.0,
+            -0.5,
+            0.5,
+            f64::NAN,
+            f64::INFINITY,
+            f64::from(u32::MAX) + 1.0,
+        ] {
+            assert_eq!(checked_count(value), None);
+        }
+        assert_eq!(checked_count(0.0), Some(0));
+        assert_eq!(checked_count(f64::from(u32::MAX)), Some(u32::MAX));
+    }
 }

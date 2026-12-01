@@ -13,7 +13,7 @@ from anndata import AnnData
 from beartype import BeartypeConf, beartype
 
 from .. import _scbix
-from .._validate import _counts
+from .._validate import LayerRef, _counts, _layer_key
 
 _CONF = BeartypeConf(is_pep484_tower=True)
 
@@ -69,7 +69,7 @@ def _check_ranges(params, ranges) -> None:
 @beartype(conf=_CONF)
 @dataclass(frozen=True, kw_only=True, slots=True)
 class KnnParams:
-    """Nearest-neighbor settings. scDblFinder uses k=0 for automatic selection."""
+    """Nearest-neighbour settings. scDblFinder uses k=0 for automatic selection."""
 
     k: int = 15
     knn_method: Literal["kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"] = (
@@ -96,7 +96,7 @@ class KnnParams:
 class ScdblfinderParams:
     """scDblFinder parameters with Bixverse Python defaults.
 
-    Defaults match ``bixverse.params.ScdblfinderParams``. Configure neighbors
+    Defaults match ``bixverse.params.ScdblfinderParams``. Configure neighbours
     through ``knn``.
     """
 
@@ -209,10 +209,11 @@ def _write_result(
         del adata.obsm[feature_key]
 
 
+@beartype
 def scdblfinder(
     adata: AnnData,
     *,
-    layer: str | None = "counts",
+    layer: LayerRef = "counts",
     key_added: str = "scDblFinder",
     copy: bool = False,
     scdblfinder_params: ScdblfinderParams | None = None,
@@ -227,7 +228,7 @@ def scdblfinder(
 
     Args:
         adata: In-memory AnnData with raw integer counts.
-        layer: Named layer, or ``None`` for ``adata.X``.
+        layer: Layer name or AnnData accessor. Use ``None`` or ``A.X`` for X.
         key_added: Prefix for the observation columns and uns entry.
         copy: Return a modified copy instead of mutating ``adata``.
         scdblfinder_params: Parameters matching
@@ -250,24 +251,15 @@ def scdblfinder(
     suffixes. ``uns[key_added]`` stores parameters and run metadata. Requested
     features are stored in ``obsm[f"{key_added}_features"]``.
     """
-    if scdblfinder_params is not None and not isinstance(
-        scdblfinder_params, ScdblfinderParams
-    ):
-        raise TypeError("scdblfinder_params must be a ScdblfinderParams instance")
-    if not isinstance(key_added, str) or not key_added:
+    if not key_added:
         raise ValueError("key_added must be a non-empty string")
-    for name, value in (
-        ("copy", copy),
-        ("return_features", return_features),
-    ):
-        if not isinstance(value, bool):
-            raise TypeError(f"{name} must be bool")
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValueError("seed must be a non-negative integer")
-    if not isinstance(verbose, (bool, int)) or not 0 <= verbose <= 2:
+    if not 0 <= verbose <= 2:
         raise ValueError("verbose must be False/0, True/1, or 2")
 
     params = scdblfinder_params or ScdblfinderParams()
+    layer = _layer_key(layer)
     matrix, genes = _counts(adata, layer)
     groups = _group_rows(adata, group_by) if group_by is not None else None
 
@@ -315,7 +307,7 @@ def scdblfinder(
 
 
 def _group_rows(adata: AnnData, group_by: str) -> dict[str, Any]:
-    if not isinstance(group_by, str) or group_by not in adata.obs:
+    if group_by not in adata.obs:
         raise ValueError(f"group_by column {group_by!r} is missing from adata.obs")
     column = adata.obs[group_by]
     if column.isna().any():

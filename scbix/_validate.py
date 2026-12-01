@@ -7,6 +7,21 @@ from anndata import AnnData
 from scipy import sparse
 from scipy.sparse import csc_array, csc_matrix, csr_array, csr_matrix
 
+try:
+    from anndata.acc import LayerAcc, MultiAcc
+except ImportError:
+    LayerRef = str | None
+    RepRef = str
+else:
+    LayerRef = str | None | LayerAcc
+    RepRef = str | MultiAcc
+
+
+def _layer_key(layer: LayerRef) -> str | None:
+    """Normalise an AnnData layer reference to its key."""
+    return layer if isinstance(layer, str) or layer is None else layer.k
+
+
 _INDEX_DTYPES = (np.dtype(np.int32), np.dtype(np.int64))
 
 
@@ -14,12 +29,8 @@ def _counts(
     adata: AnnData, layer: str | None
 ) -> tuple[csr_matrix | csc_matrix | csr_array | csc_array, tuple[str, ...]]:
     """Resolve AnnData counts to canonical CSR or CSC without changing the input."""
-    if not isinstance(adata, AnnData):
-        raise TypeError("adata must be an anndata.AnnData instance")
     if adata.isbacked:
         raise ValueError("scDblFinder requires an in-memory AnnData object")
-    if layer is not None and not isinstance(layer, str):
-        raise TypeError("layer must be a layer name or None")
 
     if layer is not None and layer not in adata.layers:
         available = ", ".join(map(str, adata.layers)) or "none"

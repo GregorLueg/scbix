@@ -18,7 +18,8 @@ cover the estimators and every keyword argument passed through.
 
 `scbix.tl.scdblfinder` is available in the base install and reads raw counts from
 `adata.layers["counts"]` by default. Use `layer=None` for `adata.X`, a layer name
-for another layer. Native CSR and CSC accept float32, float64, int32, int64, uint16,
+for another layer. With AnnData 0.13 or later, pass `A.X` or
+`A.layers["counts"]` from `anndata.acc` through the same argument. Native CSR and CSC accept float32, float64, int32, int64, uint16,
 and uint32 counts. Sparse indices and offsets can each be int32 or int64.
 Counts must be finite, nonnegative integers that fit in uint32. scbix copies
 the sparse buffers before releasing the GIL, then Bixverse reads the private
