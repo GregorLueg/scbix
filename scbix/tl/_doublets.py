@@ -56,7 +56,7 @@ _KNN_RANGES = {
 
 
 def _check_ranges(
-    params: object, ranges: dict[str, tuple[int, int | None, bool, bool]]
+    params: object, ranges: Mapping[str, tuple[int, int | None, bool, bool]]
 ) -> None:
     """Check the numeric ranges of a parameter record."""
     for name, (low, high, low_open, high_open) in ranges.items():
