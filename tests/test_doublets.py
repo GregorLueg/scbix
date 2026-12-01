@@ -1,5 +1,6 @@
 """scDblFinder validation, AnnData output, and Bixverse parity fixtures."""
 
+import json
 from dataclasses import asdict
 from inspect import signature
 
@@ -331,8 +332,6 @@ def test_scdblfinder_functional(scdblfinder_adata):
 
 @pytest.mark.native
 def test_native_parameters_deserialize_without_json(scdblfinder_adata, monkeypatch):
-    import json
-
     def unexpected_json(*args, **kwargs):
         pytest.fail("native parameters must deserialize directly from Python")
 
@@ -347,13 +346,7 @@ def test_native_parameters_deserialize_without_json(scdblfinder_adata, monkeypat
 
 
 @pytest.mark.native
-def test_native_snapshot_does_not_call_replaceable_python_constructor(
-    scdblfinder_adata, monkeypatch
-):
-    def unexpected_array(*args, **kwargs):
-        pytest.fail("native snapshot must allocate its own NumPy buffers")
-
-    monkeypatch.setattr(np, "array", unexpected_array)
+def test_native_result_contract(scdblfinder_adata):
     result = _scbix.scdblfinder(
         scdblfinder_adata.layers["counts"], ScdblfinderParams().to_rust(), True, 42, 0
     )

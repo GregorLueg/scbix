@@ -12,11 +12,11 @@ use pyo3::{
     types::PyDict,
 };
 
-// Store normalization uses the Bixverse ingest default, independently of the
-// selected-gene normalization performed by scDblFinder.
+/// Store normalisation uses the Bixverse ingest default, independently of the
+/// selected-gene normalisation performed by scDblFinder.
 const STORE_TARGET: f32 = 10_000.0;
 
-// Copy through NumPy before creating Rust references to caller-owned data.
+/// Copy through NumPy before creating Rust references to caller-owned data.
 fn snapshot<'py, T: Element, U: Element>(
     array: &Bound<'py, PyArray1<T>>,
 ) -> PyResult<Bound<'py, PyArray1<U>>> {
@@ -25,6 +25,7 @@ fn snapshot<'py, T: Element, U: Element>(
     Ok(copy)
 }
 
+/// Snapshot signed 32-bit values and reject negatives.
 fn nonnegative_i32<'py>(
     array: &Bound<'py, PyArray1<i32>>,
     error: &'static str,
@@ -42,6 +43,7 @@ fn nonnegative_i32<'py>(
     Ok(copy)
 }
 
+/// Apply a checked conversion to a private snapshot.
 fn convert<T, U>(
     array: &Bound<'_, PyArray1<T>>,
     convert: impl Fn(T) -> Option<U>,
@@ -58,6 +60,7 @@ where
         .collect()
 }
 
+/// Supported input dtypes for sparse counts.
 #[derive(FromPyObject)]
 enum CountBuffer<'py> {
     F32(Bound<'py, PyArray1<f32>>),
@@ -76,6 +79,7 @@ fn checked_count(value: f64) -> Option<u32> {
     (value.fract() == 0.0).then(|| value.to_u32()).flatten()
 }
 
+/// Snapshot input counts and convert them to the engine dtype.
 fn count_values<'py, T: Element + Copy + ToPrimitive>(
     array: &Bound<'py, PyArray1<T>>,
 ) -> PyResult<Bound<'py, PyArray1<u32>>> {
@@ -83,6 +87,7 @@ fn count_values<'py, T: Element + Copy + ToPrimitive>(
     Ok(values.into_pyarray(array.py()))
 }
 
+/// Supported dtypes for SciPy compressed sparse indices and offsets.
 #[derive(FromPyObject)]
 enum IndexBuffer<'py> {
     I32(Bound<'py, PyArray1<i32>>),
@@ -90,6 +95,7 @@ enum IndexBuffer<'py> {
 }
 
 impl<'py> IndexBuffer<'py> {
+    /// Snapshot sparse indices as unsigned integers.
     fn indices(&self) -> PyResult<Bound<'py, PyArray1<u32>>> {
         let error = "sparse indices must be in range";
         match self {
@@ -100,6 +106,7 @@ impl<'py> IndexBuffer<'py> {
         }
     }
 
+    /// Snapshot sparse offsets in the engine's pointer-sized representation.
     fn offsets(&self) -> PyResult<Vec<usize>> {
         let error = "invalid sparse offset";
         match self {
@@ -109,6 +116,7 @@ impl<'py> IndexBuffer<'py> {
     }
 }
 
+/// Fit scDblFinder with private sparse buffers and return cell-aligned results.
 #[pyfunction]
 pub(crate) fn scdblfinder<'py>(
     py: Python<'py>,

@@ -55,7 +55,10 @@ _KNN_RANGES = {
 }
 
 
-def _check_ranges(params, ranges) -> None:
+def _check_ranges(
+    params: object, ranges: dict[str, tuple[int, int | None, bool, bool]]
+) -> None:
+    """Check the numeric ranges of a parameter record."""
     for name, (low, high, low_open, high_open) in ranges.items():
         value = getattr(params, name)
         if value is None:
@@ -306,7 +309,8 @@ def scdblfinder(
     return target if copy else None
 
 
-def _group_rows(adata: AnnData, group_by: str) -> dict[str, Any]:
+def _group_rows(adata: AnnData, group_by: str) -> dict[str, np.ndarray]:
+    """Find observation indices for each capture."""
     if group_by not in adata.obs:
         raise ValueError(f"group_by column {group_by!r} is missing from adata.obs")
     column = adata.obs[group_by]
@@ -325,7 +329,13 @@ def _group_rows(adata: AnnData, group_by: str) -> dict[str, Any]:
     return groups
 
 
-def _combine_groups(groups, results, genes, return_features):
+def _combine_groups(
+    groups: dict[str, np.ndarray],
+    results: dict[str, dict[str, Any]],
+    genes: tuple[str, ...],
+    return_features: bool,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Restore observation order and gather per-capture metadata."""
     first = next(iter(results.values()))
     n_obs = sum(len(rows) for rows in groups.values())
     combined = {}
