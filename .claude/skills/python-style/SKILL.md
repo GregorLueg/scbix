@@ -61,6 +61,26 @@ function or a module. No `*Manager`, `*Handler`, `*Helper`, `*Factory`.
 - Validate inputs once, in Python, before calling Rust (shared checks in
   `scbix/_validate.py`). Don't re-check what Rust returns.
 
+### Accessors
+
+Parameters that point into AnnData (`layer=`, `use_rep=`, later `obsp`
+graphs) accept both the scanpy string and the anndata >= 0.13 accessor
+(`from anndata.acc import A`): `layer="counts"` or `layer=A.layers["counts"]`,
+`use_rep="X_pca"` or `use_rep=A.obsm["X_pca"]`.
+
+- One parameter, two spellings. No second parameter for the accessor form.
+- Feature-detect with `try: from anndata.acc import LayerAcc, MultiAcc`, not a
+  version check. Python < 3.12 and anndata < 0.13 stay on strings.
+- Type the parameter with the aliases from `scbix/_validate.py` (`LayerRef`,
+  `RepRef`), which include the accessor types only when they import. Beartype
+  then checks both forms.
+- Normalise to the plain key (`acc.k`, `None` for `A.X`) at the top of the
+  entry point. Everything downstream, including what goes into `uns`, works on
+  the key.
+- No warning for strings yet: scanpy still uses them. When scanpy deprecates
+  strings, warn with `FutureWarning` (not `DeprecationWarning`, which is hidden
+  by default), and only for strings the user passed, never for a default.
+
 ## Control flow and errors
 
 - `match`/`case` for dispatch over three or more string tags, with a
