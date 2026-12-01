@@ -66,4 +66,25 @@ warn. Results retain the original observation order, cluster labels are
 prefixed with the group name, and `uns` stores per-group thresholds, rates,
 selected genes, and resolved parameters.
 
+## SEACells
+
+SEACells uses the selected dense embedding in `adata.obsm`. Expression data
+is unnecessary, including when `adata.X` is `None`. The binding takes one
+float32 snapshot of the embedding before releasing the GIL.
+
+The call returns `None` and writes categorical assignments to
+`adata.obs["seacells"]` and fit metadata to `adata.uns["seacells"]`.
+Each entry in `labels` corresponds to the observation name at the same
+position in `archetype_obs_names`. The RSS history includes the initial
+objective, and iteration-limited fits retain their assignments with
+`converged=False` if they did not meet the tolerance.
+
+Use `key_added` to store another fit. Both output keys must be free. Pass a
+materialized AnnData to annotate a subset.
+
+Bixverse's greedy initialization can fail for some embeddings and metacell
+targets. A failed fit raises `RuntimeError` and writes no outputs. A smaller
+target may succeed.
+
 ::: scbix.tl
+

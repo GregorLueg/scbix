@@ -14,5 +14,6 @@ mod seacells;
 fn _scbix(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_function(wrap_pyfunction!(doublets::scdblfinder, m)?)?;
+    m.add_function(wrap_pyfunction!(seacells::seacells, m)?)?;
     Ok(())
 }
