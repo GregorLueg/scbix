@@ -90,4 +90,3 @@ targets. A failed fit raises PyO3's `PanicException` and writes no outputs. A sm
 target may succeed.
 
 ::: scbix.tl
-
