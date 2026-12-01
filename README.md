@@ -1,9 +1,11 @@
 # scbix
 
 scbix brings Rust implementations of single cell methods to AnnData, in memory
-and scanpy style. It includes doublet detection via scDblFinder, plus UMAP and t-SNE from
-[manifolds-rs](https://github.com/GregorLueg/manifolds-rs), with optional GPU
-acceleration via wgpu. SEACells is also available. NEBULA and Sanity/Bonsai are next.
+and scanpy style: doublet detection via scDblFinder, SEACells metacells, UMAP
+and t-SNE from [manifolds-rs](https://github.com/GregorLueg/manifolds-rs),
+NEBULA from [edge-rs](https://github.com/GregorLueg/edge-rs) and Sanity/Bonsai
+from [bonsai-rs](https://github.com/GregorLueg/bonsai-rs), with optional GPU
+acceleration via wgpu.
 
 scbix works on data that fits in memory. For atlas-scale data,
 [bixverse](https://github.com/GregorLueg/bixverse-rs) runs the same Rust core
@@ -14,13 +16,20 @@ results back to h5ad.
 
 ```bash
 uv add scbix
-uv add 'scbix[all]'  # include UMAP and t-SNE
+uv add 'scbix[all]'  # include UMAP, t-SNE, NEBULA and Sanity/Bonsai
 ```
 
 The base install includes NumPy, SciPy, AnnData, and `tl.scdblfinder` and `tl.seacells`.
-The `manifolds` extra adds UMAP and t-SNE.
+The extras pull in the sibling wheels:
 
-Accessing `tl.umap` or `tl.tsne` without `manifolds` raises an `ImportError` naming the extra.
+| extra | adds | from |
+|---|---|---|
+| `manifolds` | `tl.umap`, `tl.tsne` | manifolds-rs |
+| `nebula` | `tl.nebula` | edge-rs, Python 3.11 or later |
+| `bonsai` | `tl.sanity`, `tl.bonsai` | bonsai-rs |
+
+Accessing a function without its extra raises an `ImportError` naming the extra.
+On Python 3.10 the `nebula` extra installs nothing, since edge-rs needs 3.11.
 
 ## Usage
 
@@ -54,6 +63,18 @@ sb.tl.seacells(adata, seacells_params=sb.tl.SeacellsParams(n_sea_cells=500))
 
 Assignments are stored in `adata.obs["seacells"]` and fit diagnostics in
 `adata.uns["seacells"]`. See the [tools documentation](docs/api/tl.md).
+
+NEBULA, Sanity and Bonsai are the sibling wheels' own AnnData functions. They
+read raw counts from `adata.layers["counts"]`, leave `adata` alone and return a
+result object:
+
+```python
+fit = sb.tl.nebula(adata, "donor", "~ condition", genes=hvgs)
+res = fit.test(coef="condition[T.treated]")  # pandas frame, one row per gene
+
+tree = sb.tl.bonsai(adata, layer="counts")
+tree.to_newick()  # leaves labelled by obs_names
+```
 
 ## Docs
 
