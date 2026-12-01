@@ -16,7 +16,7 @@ results back to h5ad.
 | `tl.umap`, `tl.tsne` | [manifolds-rs](https://gregorlueg.github.io/manifolds-rs/) | `manifolds` | shipped |
 | `tl.nebula` | edge-rs | `nebula` | planned |
 | `tl.sanity`, `tl.bonsai` | bonsai-rs | `bonsai` | planned |
-| [`tl.scdblfinder`](api/tl.md) | bixverse | `anndata` | shipped |
+| [`tl.scdblfinder`](api/tl.md) | bixverse | none | shipped |
 | `tl.seacells` | bixverse | none | planned |
 
 The re-exported functions are the sibling package's own: same signature, same
@@ -25,11 +25,11 @@ docstring, maintained there.
 ## Install
 
 ```bash
-uv add 'scbix[all]'          # everything
-uv add 'scbix[manifolds]'    # just the embeddings
+uv add scbix                # scDblFinder
+uv add 'scbix[all]'          # include UMAP and t-SNE
 ```
 
-Without the extra, `sb.tl.umap` raises an `ImportError` naming it.
+Without the `manifolds` extra, `sb.tl.umap` raises an `ImportError` naming it.
 
 ## Quick start
 

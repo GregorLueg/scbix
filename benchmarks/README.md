@@ -1,7 +1,7 @@
 # scDblFinder on 10x PBMC
 
 Run from the scbix repository root in an environment with the release-built scbix
-extension, `scbix[anndata]`, and the corresponding `bixverse==0.4.1` wheel.
+extension and the corresponding `bixverse==0.4.1` wheel.
 Run `maturin develop --release` before benchmarking. The benchmark uses the
 filtered barcode matrices with raw UMI counts.
 
@@ -33,7 +33,7 @@ taskset --cpu-list 4-7 .venv/bin/python -m benchmarks.scdblfinder_pbmc \
   The script checks the Bixverse store's cell IDs, gene IDs, and every raw count
   against the shared input. Before comparing outputs it checks cell ID order.
 - Both implementations use seed 42 and run once with default parameters and
-  once with `expected_doublet_rate=0.10`. Each worker caps Rayon, Polars,
+  once with `ScdblfinderParams(expected_doublet_rate=0.10)`. Each worker caps Rayon, Polars,
   OpenMP, OpenBLAS, and MKL at four threads by default.
 - Store creation, scbix CSR, scbix CSC, and Bixverse use separate Linux
   processes that run sequentially and inherit the CPU affinity of the driver.

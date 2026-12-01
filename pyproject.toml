@@ -12,7 +12,7 @@ authors = [
     { name = "Thomas Sirchi", email = "thomasirchi@gmail.com" },
 ]
 requires-python = ">=3.10"
-dependencies = ["beartype>=0.19"]
+dependencies = ["anndata>=0.10", "beartype>=0.19", "numpy>=1.23", "scipy>=1.8"]
 dynamic = ["version"]
 classifiers = [
     "Programming Language :: Rust",
@@ -25,7 +25,6 @@ Documentation = "https://gregorlueg.github.io/scbix/"
 Repository = "https://github.com/GregorLueg/scbix"
 
 [project.optional-dependencies]
-anndata = ["anndata>=0.10"]
 # `scbix.tl.umap` / `scbix.tl.tsne`.
 manifolds = ["manifolds-rs[anndata]>=0.7.3"]
 all = ["scbix[manifolds]"]

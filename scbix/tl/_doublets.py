@@ -5,61 +5,19 @@ from __future__ import annotations
 import math
 import warnings
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass, replace
-from enum import Enum
-from typing import TYPE_CHECKING, Any, Literal
+from dataclasses import asdict, dataclass, field
+from typing import Any, Literal
+
+import numpy as np
+from anndata import AnnData
+from beartype import BeartypeConf, beartype
 
 from .. import _scbix
 from .._validate import _counts
 
-if TYPE_CHECKING:
-    from anndata import AnnData
+_CONF = BeartypeConf(is_pep484_tower=True)
 
-
-class _Unset(Enum):
-    VALUE = "unset"
-
-
-_INTEGER_FIELDS = (
-    "n_genes",
-    "cluster_iters",
-    "n_iterations",
-    "gbm_n_trees",
-    "max_depth",
-    "min_samples_leaf",
-    "cv_folds",
-    "cv_early_stop",
-    "include_pcs",
-    "no_pcs",
-    "k",
-    "n_trees",
-    "m",
-    "ef_construction",
-    "ef_search",
-    "k_means_iter",
-    "batch_size",
-    "cxds_genes",
-    "search_budget",
-    "ef_budget",
-    "n_list",
-    "n_probe",
-    "n_centroids",
-)
-_FLOAT_FIELDS = (
-    "doublet_ratio",
-    "heterotypic_bias",
-    "cluster_resolution",
-    "learning_rate",
-    "subsample_rate",
-    "se_fraction",
-    "expected_doublet_rate",
-    "manual_threshold",
-    "target_size",
-    "delta",
-    "diversify_prob",
-    "e_means_epochs",
-)
-_RANGES = {
+_DOUBLET_RANGES = {
     "n_genes": (1, None, False, True),
     "doublet_ratio": (0, None, True, True),
     "heterotypic_bias": (0, 1, False, False),
@@ -78,6 +36,11 @@ _RANGES = {
     "manual_threshold": (0, None, False, True),
     "target_size": (0, None, False, True),
     "no_pcs": (1, None, False, True),
+    "e_means_epochs": (0, None, True, True),
+}
+
+
+_KNN_RANGES = {
     "k": (0, None, False, True),
     "n_trees": (1, None, False, True),
     "search_budget": (1, None, False, True),
@@ -89,15 +52,52 @@ _RANGES = {
     "ef_search": (1, None, False, True),
     "n_list": (1, None, False, True),
     "n_probe": (1, None, False, True),
-    "e_means_epochs": (0, None, True, True),
 }
 
 
+def _check_ranges(params, ranges) -> None:
+    for name, (low, high, low_open, high_open) in ranges.items():
+        value = getattr(params, name)
+        if value is None:
+            continue
+        low_ok = value > low if low_open else value >= low
+        high_ok = high is None or (value < high if high_open else value <= high)
+        if not (math.isfinite(value) and low_ok and high_ok):
+            raise ValueError(f"{name}={value} is outside its allowed range")
+
+
+@beartype(conf=_CONF)
+@dataclass(frozen=True, kw_only=True, slots=True)
+class KnnParams:
+    """Nearest-neighbor settings. scDblFinder uses k=0 for automatic selection."""
+
+    k: int = 15
+    knn_method: Literal["kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"] = (
+        "kmknn"
+    )
+    ann_dist: Literal["euclidean", "cosine"] = "euclidean"
+    n_trees: int = 50
+    search_budget: int | None = None
+    delta: float = 0.001
+    diversify_prob: float = 0.0
+    ef_budget: int | None = None
+    m: int = 16
+    ef_construction: int = 200
+    ef_search: int = 100
+    n_list: int | None = None
+    n_probe: int | None = None
+
+    def __post_init__(self) -> None:
+        _check_ranges(self, _KNN_RANGES)
+
+
+@beartype(conf=_CONF)
 @dataclass(frozen=True, kw_only=True, slots=True)
 class ScdblfinderParams:
     """scDblFinder parameters with Bixverse Python defaults.
 
-    Field names and defaults match ``bixverse.params.ScdblfinderParams``.
+    Defaults match ``bixverse.params.ScdblfinderParams``. Configure neighbors
+    through ``knn``.
     """
 
     n_genes: int = 1352
@@ -125,21 +125,7 @@ class ScdblfinderParams:
     target_size: float = 1_000_000.0
     no_pcs: int = 30
     svd_solver: Literal["randomised", "auto", "covariance", "exact"] = "randomised"
-    k: int = 0
-    knn_method: Literal["kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"] = (
-        "kmknn"
-    )
-    ann_dist: Literal["euclidean", "cosine"] = "euclidean"
-    n_trees: int = 50
-    search_budget: int | None = None
-    delta: float = 0.001
-    diversify_prob: float = 0.0
-    ef_budget: int | None = None
-    m: int = 16
-    ef_construction: int = 200
-    ef_search: int = 100
-    n_list: int | None = None
-    n_probe: int | None = None
+    knn: KnnParams = field(default_factory=lambda: KnnParams(k=0))
     km_type: Literal["emeans", "standard", "minibatch"] = "emeans"
     e_means_epochs: float | None = None
     n_centroids: int | None = None
@@ -147,77 +133,26 @@ class ScdblfinderParams:
     batch_size: int = 4098
 
     def __post_init__(self) -> None:
-        optional = {
-            "cxds_genes",
-            "search_budget",
-            "ef_budget",
-            "n_list",
-            "n_probe",
-            "n_centroids",
-            "expected_doublet_rate",
-            "manual_threshold",
-            "e_means_epochs",
-        }
-        for name in (*_INTEGER_FIELDS, *_FLOAT_FIELDS):
-            if getattr(self, name) is None and name not in optional:
-                raise TypeError(f"{name} cannot be None")
-        for name in _INTEGER_FIELDS:
-            value = getattr(self, name)
-            if value is not None and (
-                isinstance(value, bool) or not isinstance(value, int)
-            ):
-                raise TypeError(f"{name} must be an integer")
-        for name in _FLOAT_FIELDS:
-            value = getattr(self, name)
-            if value is not None and (
-                isinstance(value, bool) or not isinstance(value, (int, float))
-            ):
-                raise TypeError(f"{name} must be numeric")
-        for name in (
-            "fast_cluster",
-            "log_transform",
-            "mean_center",
-            "normalise_variance",
-        ):
-            if not isinstance(getattr(self, name), bool):
-                raise TypeError(f"{name} must be bool")
-
-        choices = {
-            "svd_solver": ("randomised", "auto", "covariance", "exact"),
-            "knn_method": ("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"),
-            "ann_dist": ("euclidean", "cosine"),
-            "km_type": ("emeans", "standard", "minibatch"),
-        }
-        for name, allowed in choices.items():
-            value = getattr(self, name)
-            if not isinstance(value, str):
-                raise TypeError(f"{name} must be a string")
-            if value not in allowed:
-                raise ValueError(f"{name} must be one of {allowed}")
-
-        for name, (low, high, low_open, high_open) in _RANGES.items():
-            value = getattr(self, name)
-            if value is None:
-                continue
-            below = low is not None and (value <= low if low_open else value < low)
-            above = high is not None and (value >= high if high_open else value > high)
-            if below or above:
-                left = "(" if low_open else "["
-                right = ")" if high_open else "]"
-                low_text = "" if low is None else low
-                high_text = "" if high is None else high
-                raise ValueError(
-                    f"{name}={value} is outside {left}{low_text}, {high_text}{right}"
-                )
+        _check_ranges(self, _DOUBLET_RANGES)
 
     def to_rust(self, *, n_cells: int | None = None) -> dict[str, object]:
         """Return the flat parameter mapping accepted by the Rust engine."""
         params = asdict(self)
+        params.update(params.pop("knn"))
         if self.fast_cluster and self.n_centroids is None and n_cells is not None:
             if isinstance(n_cells, bool) or not isinstance(n_cells, int) or n_cells < 1:
                 raise ValueError("n_cells must be a positive integer")
             params["n_centroids"] = int(math.sqrt(n_cells) * 4.0)
         return params
+
+
+_OBS_FIELDS = {
+    "predicted_doublets": "",
+    "doublet_scores": "_score",
+    "cxds_scores": "_cxds",
+    "weighted": "_weighted",
+    "cluster_labels": "_cluster",
+}
 
 
 def _write_result(
@@ -232,84 +167,34 @@ def _write_result(
     return_features: bool = False,
     grouped: dict[str, Any] | None = None,
 ) -> None:
-    """Write a validated Bixverse-shaped result into AnnData."""
-    import numpy as np
-
-    if not isinstance(key_added, str) or not key_added:
-        raise ValueError("key_added must be a non-empty string")
+    """Write cell-aligned Bixverse results into AnnData."""
     n_obs = adata.n_obs
+    columns = {
+        f"{key_added}{suffix}": np.asarray(result[name])
+        for name, suffix in _OBS_FIELDS.items()
+    }
+    for column, values in columns.items():
+        if values.shape != (n_obs,):
+            raise ValueError(f"{column!r} must contain one value per cell")
 
-    def vector(name: str) -> Any:
-        value = np.asarray(result[name])
-        if value.ndim != 1 or value.shape[0] != n_obs:
-            raise ValueError(f"result[{name!r}] must contain one value per cell")
-        return value
-
-    calls = vector("predicted_doublets")
-    scores = vector("doublet_scores")
-    cxds = vector("cxds_scores")
-    weighted = vector("weighted")
-    clusters = vector("cluster_labels")
-    if calls.dtype.kind != "b":
-        raise TypeError("predicted_doublets must be boolean")
-    if any(values.dtype.kind not in "iuf" for values in (scores, cxds, weighted)):
-        raise TypeError("scDblFinder score vectors must be numeric")
-    if any(not np.all(np.isfinite(values)) for values in (scores, cxds, weighted)):
-        raise ValueError("scDblFinder score vectors must be finite")
-    if grouped is None and clusters.dtype.kind not in "iu":
-        raise TypeError("cluster_labels must contain integers")
-
-    if grouped is None:
-        selected = np.asarray(result["selected_genes"])
-        if selected.ndim != 1 or selected.dtype.kind not in "iu":
-            raise TypeError("selected_genes must be a 1-D integer vector")
-        if selected.size and (
-            int(selected.min()) < 0 or int(selected.max()) >= len(genes)
-        ):
-            raise ValueError(
-                "selected_genes contains an index outside the AnnData var axis"
-            )
-        threshold = float(result["threshold"])
-        detected_rate = float(result["detected_doublet_rate"])
-        if not math.isfinite(threshold) or not math.isfinite(detected_rate):
-            raise ValueError("threshold and detected_doublet_rate must be finite")
-        if not 0 <= detected_rate <= 1:
-            raise ValueError("detected_doublet_rate must be between 0 and 1")
-
+    summary = grouped
+    if summary is None:
         summary = {
-            "threshold": threshold,
-            "detected_doublet_rate": detected_rate,
-            "selected_genes": [genes[int(index)] for index in selected],
+            "threshold": float(result["threshold"]),
+            "detected_doublet_rate": float(result["detected_doublet_rate"]),
+            "selected_genes": [genes[i] for i in result["selected_genes"]],
         }
-    else:
-        summary = grouped
 
-    feature_names = result.get("feature_names")
-    feature_mat = result.get("feature_mat")
+    feature_names = feature_mat = None
     if return_features:
-        if feature_names is None or feature_mat is None:
-            raise ValueError(
-                "native result did not include requested classifier features"
-            )
-        feature_names = list(feature_names)
-        feature_mat = np.asarray(feature_mat)
+        feature_names = list(result["feature_names"])
+        feature_mat = np.asarray(result["feature_mat"])
         if feature_mat.shape != (n_obs, len(feature_names)):
             raise ValueError("feature_mat shape does not match cells and feature_names")
-        if any(not isinstance(name, str) for name in feature_names):
-            raise TypeError("feature_names must contain strings")
-        if feature_mat.dtype.kind not in "iuf" or not np.all(np.isfinite(feature_mat)):
-            raise ValueError("feature_mat must contain finite numeric values")
-    elif feature_names is not None or feature_mat is not None:
-        raise ValueError(
-            "native result included classifier features when not requested"
-        )
 
+    for column, values in columns.items():
+        adata.obs[column] = values
     feature_key = f"{key_added}_features"
-    adata.obs[key_added] = calls
-    adata.obs[f"{key_added}_score"] = scores
-    adata.obs[f"{key_added}_cxds"] = cxds
-    adata.obs[f"{key_added}_weighted"] = weighted
-    adata.obs[f"{key_added}_cluster"] = clusters
     adata.uns[key_added] = {
         "params": params.to_rust(n_cells=n_obs),
         "layer": layer,
@@ -331,17 +216,6 @@ def scdblfinder(
     key_added: str = "scDblFinder",
     copy: bool = False,
     scdblfinder_params: ScdblfinderParams | None = None,
-    expected_doublet_rate: float | _Unset | None = _Unset.VALUE,
-    manual_threshold: float | _Unset | None = _Unset.VALUE,
-    n_genes: int | _Unset = _Unset.VALUE,
-    doublet_ratio: float | _Unset = _Unset.VALUE,
-    heterotypic_bias: float | _Unset = _Unset.VALUE,
-    fast_cluster: bool | _Unset = _Unset.VALUE,
-    cluster_resolution: float | _Unset = _Unset.VALUE,
-    n_iterations: int | _Unset = _Unset.VALUE,
-    no_pcs: int | _Unset = _Unset.VALUE,
-    knn_method: str | _Unset = _Unset.VALUE,
-    k: int | _Unset = _Unset.VALUE,
     return_features: bool = False,
     group_by: str | None = None,
     seed: int = 42,
@@ -349,7 +223,6 @@ def scdblfinder(
 ) -> AnnData | None:
     """Call doublets on an AnnData count matrix using Bixverse scDblFinder.
 
-    Explicit algorithm keywords override the matching configuration fields.
     Keep the input stable while scbix validates and snapshots the count buffers.
 
     Args:
@@ -369,7 +242,6 @@ def scdblfinder(
         ``None`` when ``copy=False``; otherwise the modified AnnData copy.
 
     Raises:
-        ImportError: If the ``anndata`` optional dependencies are missing.
         TypeError: If inputs or parameters have the wrong types.
         ValueError: If the selected matrix does not contain raw integer counts.
 
@@ -395,27 +267,7 @@ def scdblfinder(
     if not isinstance(verbose, (bool, int)) or not 0 <= verbose <= 2:
         raise ValueError("verbose must be False/0, True/1, or 2")
 
-    overrides = {
-        "expected_doublet_rate": expected_doublet_rate,
-        "manual_threshold": manual_threshold,
-        "n_genes": n_genes,
-        "doublet_ratio": doublet_ratio,
-        "heterotypic_bias": heterotypic_bias,
-        "fast_cluster": fast_cluster,
-        "cluster_resolution": cluster_resolution,
-        "n_iterations": n_iterations,
-        "no_pcs": no_pcs,
-        "knn_method": knn_method,
-        "k": k,
-    }
-    params = replace(
-        scdblfinder_params or ScdblfinderParams(),
-        **{
-            name: value
-            for name, value in overrides.items()
-            if value is not _Unset.VALUE
-        },
-    )
+    params = scdblfinder_params or ScdblfinderParams()
     matrix, genes = _counts(adata, layer)
     groups = _group_rows(adata, group_by) if group_by is not None else None
 
@@ -463,8 +315,6 @@ def scdblfinder(
 
 
 def _group_rows(adata: AnnData, group_by: str) -> dict[str, Any]:
-    import numpy as np
-
     if not isinstance(group_by, str) or group_by not in adata.obs:
         raise ValueError(f"group_by column {group_by!r} is missing from adata.obs")
     column = adata.obs[group_by]
@@ -484,28 +334,20 @@ def _group_rows(adata: AnnData, group_by: str) -> dict[str, Any]:
 
 
 def _combine_groups(groups, results, genes, return_features):
-    import numpy as np
-
-    order = np.argsort(np.concatenate(list(groups.values())))
+    first = next(iter(results.values()))
+    n_obs = sum(len(rows) for rows in groups.values())
     combined = {}
-    for key in (
-        "predicted_doublets",
-        "doublet_scores",
-        "cxds_scores",
-        "weighted",
-        "cluster_labels",
-    ):
-        values = []
+    for key in _OBS_FIELDS:
+        clusters = key == "cluster_labels"
+        values = np.empty(n_obs, dtype=object if clusters else first[key].dtype)
         for group, rows in groups.items():
             vector = np.asarray(results[group][key])
             if vector.shape != rows.shape:
                 raise ValueError(f"Group {group!r} has invalid {key} length")
-            values.append(
-                [f"{group}_{label}" for label in vector]
-                if key == "cluster_labels"
-                else vector
+            values[rows] = (
+                [f"{group}_{label}" for label in vector] if clusters else vector
             )
-        combined[key] = np.concatenate(values)[order]
+        combined[key] = values.astype(str) if clusters else values
 
     metadata: dict[str, Any] = {
         key: {g: float(r[key]) for g, r in results.items()}
@@ -515,19 +357,18 @@ def _combine_groups(groups, results, genes, return_features):
         g: [genes[i] for i in r["selected_genes"]] for g, r in results.items()
     }
     if return_features:
-        names = next(iter(results.values()))["feature_names"]
-        mats = []
+        names = first["feature_names"]
+        features = np.empty((n_obs, len(names)), dtype=first["feature_mat"].dtype)
         for group, rows in groups.items():
             result = results[group]
-            mat = np.asarray(result["feature_mat"])
-            if (
-                names is None
-                or result["feature_names"] != names
-                or mat.shape != (len(rows), len(names))
+            matrix = np.asarray(result["feature_mat"])
+            if result["feature_names"] != names or matrix.shape != (
+                len(rows),
+                len(names),
             ):
                 raise ValueError(
                     f"Group {group!r} has incompatible classifier features"
                 )
-            mats.append(mat)
-        combined.update(feature_names=names, feature_mat=np.concatenate(mats)[order])
+            features[rows] = matrix
+        combined.update(feature_names=names, feature_mat=features)
     return combined, metadata

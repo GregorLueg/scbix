@@ -14,20 +14,14 @@ results back to h5ad.
 ## Install
 
 ```bash
-uv add 'scbix[all]'
+uv add scbix
+uv add 'scbix[all]'  # include UMAP and t-SNE
 ```
 
-Each method family sits behind its own extra, so you only pull in what you use:
+The base install includes NumPy, SciPy, AnnData, and `tl.scdblfinder`.
+The `manifolds` extra adds UMAP and t-SNE.
 
-| extra | brings | functions |
-|---|---|---|
-| `anndata` | `anndata` | `tl.scdblfinder` |
-| `manifolds` | `manifolds-rs[anndata]` | `tl.umap`, `tl.tsne` |
-| `nebula` | `edge-rs[anndata]` | `tl.nebula` (planned) |
-| `bonsai` | `bonsai-rs[anndata]` | `tl.sanity`, `tl.bonsai` (planned) |
-
-Calling a function without its extra raises an `ImportError` telling you which
-one to add.
+Accessing `tl.umap` or `tl.tsne` without `manifolds` raises an `ImportError` naming the extra.
 
 ## Usage
 
@@ -47,9 +41,9 @@ sc.pl.umap(adata, color="louvain")
 them. Everything else the manifolds-rs estimators take goes through as keyword
 arguments.
 
-Install the AnnData extra with `pip install "scbix[anndata]"` and see the
-[API documentation](docs/api/tl.md) for `scbix.tl.scdblfinder`. It accepts CSR and
-CSC raw counts directly and can score captures independently via `group_by`.
+`scbix.tl.scdblfinder` accepts CSR and CSC raw counts and can score captures
+independently via `group_by`. Pass a `ScdblfinderParams` object through
+`scdblfinder_params` to configure the algorithm. See the [API documentation](docs/api/tl.md).
 
 ## Docs
 

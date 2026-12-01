@@ -183,9 +183,18 @@ def worker(mode, work, rate):
         group_by = "capture" if grouped else None
         start = perf_counter()
         if is_scbix:
-            kwargs = {} if rate is None else {"expected_doublet_rate": rate}
+            params = (
+                None
+                if rate is None
+                else scbix.tl.ScdblfinderParams(expected_doublet_rate=rate)
+            )
             scbix.tl.scdblfinder(
-                obj, layer=None, group_by=group_by, seed=SEED, verbose=False, **kwargs
+                obj,
+                layer=None,
+                group_by=group_by,
+                scdblfinder_params=params,
+                seed=SEED,
+                verbose=False,
             )
             meta = obj.uns["scDblFinder"]
             calls = obj.obs["scDblFinder"].to_numpy()

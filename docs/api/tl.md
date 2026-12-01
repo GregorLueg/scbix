@@ -16,13 +16,17 @@ cover the estimators and every keyword argument passed through.
 
 ## scDblFinder
 
-Install AnnData support with `pip install "scbix[anndata]"`. The public entry
-point follows Scanpy's `scbix.tl` namespace and reads raw counts from
+`scbix.tl.scdblfinder` is available in the base install and reads raw counts from
 `adata.layers["counts"]` by default. Use `layer=None` for `adata.X`, a layer name
 for another layer. Native CSR and CSC accept float32, float64, int32, int64, uint16,
 and uint32 counts. Sparse indices and offsets can each be int32 or int64.
-Counts must be finite nonnegative integers that fit in uint32. Keep the input stable while scbix validates and snapshots the count buffers.
-Bixverse reads and normalises the snapshots in their original sparse format.
+Counts must be finite, nonnegative integers that fit in uint32. scbix copies
+the sparse buffers before releasing the GIL, then Bixverse reads the private
+buffers in their original sparse format. Keep the input stable during the call.
+Grouped runs also slice the matrix once per group. Floating-point counts and
+64-bit count or index buffers require a temporary snapshot for checked
+conversion. Noncanonical input uses uint64 counts to sum duplicates without
+integer overflow.
 
 ```python
 import scbix
@@ -32,8 +36,10 @@ scbix.tl.scdblfinder(
     adata,
     layer="counts",
     group_by="capture_id",
-    expected_doublet_rate=0.08,
-    scdblfinder_params=ScdblfinderParams(gbm_n_trees=150),
+    scdblfinder_params=ScdblfinderParams(
+        expected_doublet_rate=0.08,
+        gbm_n_trees=150,
+    ),
     seed=42,
 )
 ```
@@ -46,18 +52,17 @@ Parameters and run metadata go to `adata.uns["scDblFinder"]`. With
 `adata.obsm["scDblFinder_features"]`. `copy=True` returns a modified copy;
 otherwise the function mutates `adata` and returns `None`.
 
-`ScdblfinderParams` mirrors Bixverse Python field names and defaults. When
-`fast_cluster=True` and `n_centroids=None`, it resolves to
-`int(sqrt(n_cells) * 4)`. The complete parameter fields and defaults are shown
-in the API below.
+Set algorithm options through `ScdblfinderParams`. It uses Bixverse defaults
+and takes a `KnnParams` object through `knn`. The scDblFinder default is
+`KnnParams(k=0)` for automatic neighbor selection. An explicitly constructed
+`KnnParams()` defaults to 15 neighbors. When `fast_cluster=True` and
+`n_centroids=None`, scbix resolves the centroid count to
+`int(sqrt(n_cells) * 4)`.
+
 Set `group_by` to a column in `adata.obs` to score each sample or capture
 independently. Groups under 50 cells are rejected and groups under 500 cells
 warn. Results retain the original observation order, cluster labels are
 prefixed with the group name, and `uns` stores per-group thresholds, rates,
 selected genes, and resolved parameters.
-
-Direct algorithm keywords override matching fields in `ScdblfinderParams`
-only when supplied. For example, `manual_threshold=None` clears a threshold
-from an advanced configuration. The defaults come from `ScdblfinderParams()`.
 
 ::: scbix.tl

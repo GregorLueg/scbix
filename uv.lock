@@ -4537,17 +4537,21 @@ leiden = [
 name = "scbix"
 source = { editable = "." }
 dependencies = [
+    { name = "anndata", version = "0.11.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "anndata", version = "0.12.19", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "anndata", version = "0.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "beartype" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 
 [package.optional-dependencies]
 all = [
     { name = "manifolds-rs", extra = ["anndata"] },
-]
-anndata = [
-    { name = "anndata", version = "0.11.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "anndata", version = "0.12.19", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "anndata", version = "0.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 manifolds = [
     { name = "manifolds-rs", extra = ["anndata"] },
@@ -4586,12 +4590,14 @@ vignettes = [
 
 [package.metadata]
 requires-dist = [
-    { name = "anndata", marker = "extra == 'anndata'", specifier = ">=0.10" },
+    { name = "anndata", specifier = ">=0.10" },
     { name = "beartype", specifier = ">=0.19" },
     { name = "manifolds-rs", extras = ["anndata"], marker = "extra == 'manifolds'", specifier = ">=0.7.3" },
+    { name = "numpy", specifier = ">=1.23" },
     { name = "scbix", extras = ["manifolds"], marker = "extra == 'all'" },
+    { name = "scipy", specifier = ">=1.8" },
 ]
-provides-extras = ["all", "anndata", "manifolds"]
+provides-extras = ["all", "manifolds"]
 
 [package.metadata.requires-dev]
 dev = [

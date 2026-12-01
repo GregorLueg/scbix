@@ -1,6 +1,6 @@
 //! Python entry point for Bixverse scDblFinder.
 
-use bixverse_sc::sc_processing::scdblfinder::{ScDblFinder, ScDblFinderParams, ScDblFinderResult};
+use bixverse_sc::sc_processing::scdblfinder::{ScDblFinder, ScDblFinderParams};
 use bixverse_sc_data::store::in_memory::{InMemoryCounts, NormLayer};
 use num_traits::ToPrimitive;
 use numpy::{
@@ -16,70 +16,96 @@ use pyo3::{
 // selected-gene normalization performed by scDblFinder.
 const STORE_TARGET: f32 = 10_000.0;
 
-fn run_typed<T, I>(
-    data: &Bound<'_, PyArray1<T>>,
-    indices: &Bound<'_, PyArray1<I>>,
-    offsets: Vec<usize>,
-    layout: (bool, (usize, usize)),
-    params: ScDblFinderParams,
-    seed: usize,
-    verbose: usize,
-) -> PyResult<ScDblFinderResult>
-where
-    T: Element + Copy + ToPrimitive + Send + Sync,
-    I: Element + Copy + ToPrimitive + Send + Sync,
-{
-    let py = data.py();
-    let (is_csr, shape) = layout;
-    let values = snapshot(data)?;
-    let indices = snapshot(indices)?;
-    let values = values.readonly();
-    let indices = indices.readonly();
-    let values = values.as_slice()?;
-    let indices = indices.as_slice()?;
-    py.detach(|| {
-        let matrix = InMemoryCounts::new(
-            values,
-            indices,
-            offsets,
-            is_csr,
-            shape,
-            NormLayer::Derived {
-                target_size: STORE_TARGET,
-            },
-            None,
-        )
-        .map_err(|err| err.to_string())?;
-        ScDblFinder::new(
-            &matrix.genes(),
-            &matrix.cells(),
-            params,
-            &(0..shape.0).collect::<Vec<_>>(),
-        )
-        .run(seed, true, verbose)
-        .map_err(|err| err.to_string())
-    })
-    .map_err(PyValueError::new_err)
-}
-
-fn snapshot<'py, T: Element>(array: &Bound<'py, PyArray1<T>>) -> PyResult<Bound<'py, PyArray1<T>>> {
-    // NumPy copies into a fresh base array before Rust borrows the memory.
+// Copy through NumPy before creating Rust references to caller-owned data.
+fn snapshot<'py, T: Element, U: Element>(
+    array: &Bound<'py, PyArray1<T>>,
+) -> PyResult<Bound<'py, PyArray1<U>>> {
     let copy = PyArray1::zeros(array.py(), array.len(), false);
     array.copy_to(&copy)?;
     Ok(copy)
 }
 
-fn sparse_offsets<I>(indptr: &Bound<'_, PyArray1<I>>) -> PyResult<Vec<usize>>
-where
-    I: Element + Copy + TryInto<usize>,
-{
-    snapshot(indptr)?
+fn nonnegative_i32<'py>(
+    array: &Bound<'py, PyArray1<i32>>,
+    error: &'static str,
+) -> PyResult<Bound<'py, PyArray1<u32>>> {
+    let copy = snapshot::<_, u32>(array)?;
+    // Only negative i32 values can set the high bit after conversion.
+    if copy
         .readonly()
         .as_slice()?
         .iter()
-        .map(|&offset| offset.try_into())
-        .collect::<Result<Vec<usize>, _>>()
-        .map_err(|_| PyValueError::new_err("invalid sparse offset"))
+        .any(|&v| v > i32::MAX as u32)
+    {
+        return Err(PyValueError::new_err(error));
+    }
+    Ok(copy)
+}
+
+fn convert<T, U>(
+    array: &Bound<'_, PyArray1<T>>,
+    convert: impl Fn(T) -> Option<U>,
+    error: &'static str,
+) -> PyResult<Vec<U>>
+where
+    T: Element + Copy,
+{
+    snapshot::<_, T>(array)?
+        .readonly()
+        .as_slice()?
+        .iter()
+        .map(|&value| convert(value).ok_or_else(|| PyValueError::new_err(error)))
+        .collect()
+}
+
+#[derive(FromPyObject)]
+enum CountBuffer<'py> {
+    F32(Bound<'py, PyArray1<f32>>),
+    F64(Bound<'py, PyArray1<f64>>),
+    I32(Bound<'py, PyArray1<i32>>),
+    I64(Bound<'py, PyArray1<i64>>),
+    U16(Bound<'py, PyArray1<u16>>),
+    U32(Bound<'py, PyArray1<u32>>),
+}
+
+const INVALID_COUNTS: &str =
+    "scDblFinder requires finite, non-negative integer counts that fit in uint32";
+
+fn count_values<'py, T: Element + Copy + ToPrimitive>(
+    array: &Bound<'py, PyArray1<T>>,
+) -> PyResult<Bound<'py, PyArray1<u32>>> {
+    let values = convert(
+        array,
+        |v| v.to_f64().filter(|x| x.fract() == 0.0)?.to_u32(),
+        INVALID_COUNTS,
+    )?;
+    Ok(values.into_pyarray(array.py()))
+}
+
+#[derive(FromPyObject)]
+enum IndexBuffer<'py> {
+    I32(Bound<'py, PyArray1<i32>>),
+    I64(Bound<'py, PyArray1<i64>>),
+}
+
+impl<'py> IndexBuffer<'py> {
+    fn indices(&self) -> PyResult<Bound<'py, PyArray1<u32>>> {
+        let error = "sparse indices must be in range";
+        match self {
+            Self::I32(values) => nonnegative_i32(values, error),
+            Self::I64(values) => {
+                Ok(convert(values, |v| v.to_u32(), error)?.into_pyarray(values.py()))
+            }
+        }
+    }
+
+    fn offsets(&self) -> PyResult<Vec<usize>> {
+        let error = "invalid sparse offset";
+        match self {
+            Self::I32(values) => convert(values, |v| v.to_usize(), error),
+            Self::I64(values) => convert(values, |v| v.to_usize(), error),
+        }
+    }
 }
 
 #[pyfunction]
@@ -91,12 +117,8 @@ pub(crate) fn scdblfinder<'py>(
     seed: usize,
     verbose: usize,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let params_json: String = py
-        .import("json")?
-        .call_method1("dumps", (params,))?
-        .extract()?;
-    let mut params: ScDblFinderParams =
-        serde_json::from_str(&params_json).map_err(|err| PyValueError::new_err(err.to_string()))?;
+    let mut params: ScDblFinderParams = pythonize::depythonize(params.as_any())
+        .map_err(|err| PyValueError::new_err(format!("invalid scDblFinder parameters: {err}")))?;
     params.return_features = return_features;
 
     let shape: (usize, usize) = counts.getattr("shape")?.extract()?;
@@ -108,40 +130,51 @@ pub(crate) fn scdblfinder<'py>(
         "csc" => false,
         _ => return Err(PyTypeError::new_err("expected CSR or CSC counts")),
     };
-    let values = counts.getattr("data")?;
-    let indices = counts.getattr("indices")?;
-    let indptr = counts.getattr("indptr")?;
-    let offsets = if let Ok(offsets) = indptr.cast::<PyArray1<i32>>() {
-        sparse_offsets(offsets)
-    } else if let Ok(offsets) = indptr.cast::<PyArray1<i64>>() {
-        sparse_offsets(offsets)
-    } else {
-        Err(PyTypeError::new_err(
-            "sparse offsets must be int32 or int64",
-        ))
+    let offsets = counts
+        .getattr("indptr")?
+        .extract::<IndexBuffer<'_>>()?
+        .offsets()?;
+    let values = match counts.getattr("data")?.extract::<CountBuffer<'_>>()? {
+        CountBuffer::F32(data) => count_values(&data),
+        CountBuffer::F64(data) => count_values(&data),
+        CountBuffer::I32(data) => nonnegative_i32(&data, INVALID_COUNTS),
+        CountBuffer::I64(data) => count_values(&data),
+        CountBuffer::U16(data) => snapshot(&data),
+        CountBuffer::U32(data) => snapshot(&data),
     }?;
-    macro_rules! dispatch {
-        ($indices:expr, $($value:ty),+) => {{
-            $(
-                if let Ok(data) = values.cast::<PyArray1<$value>>() {
-                    run_typed(
-                        data, $indices, offsets, (is_csr, shape),
-                        params, seed, verbose,
-                    )
-                } else
-            )+
-            { Err(PyTypeError::new_err("unsupported sparse count dtype")) }
-        }};
-    }
-    let res = if let Ok(indices) = indices.cast::<PyArray1<i32>>() {
-        dispatch!(indices, f32, f64, i32, i64, u16, u32)
-    } else if let Ok(indices) = indices.cast::<PyArray1<i64>>() {
-        dispatch!(indices, f32, f64, i32, i64, u16, u32)
-    } else {
-        Err(PyTypeError::new_err(
-            "sparse indices must be int32 or int64",
-        ))
-    }?;
+    let indices = counts
+        .getattr("indices")?
+        .extract::<IndexBuffer<'_>>()?
+        .indices()?;
+    // These arrays are private, so Python cannot mutate them while detached.
+    let values = values.readonly();
+    let indices = indices.readonly();
+    let values = values.as_slice()?;
+    let indices = indices.as_slice()?;
+    let res = py
+        .detach(|| {
+            let matrix = InMemoryCounts::new(
+                values,
+                indices,
+                offsets,
+                is_csr,
+                shape,
+                NormLayer::Derived {
+                    target_size: STORE_TARGET,
+                },
+                None,
+            )
+            .map_err(|err| err.to_string())?;
+            ScDblFinder::new(
+                &matrix.genes(),
+                &matrix.cells(),
+                params,
+                &(0..shape.0).collect::<Vec<_>>(),
+            )
+            .run(seed, true, verbose)
+            .map_err(|err| err.to_string())
+        })
+        .map_err(PyValueError::new_err)?;
 
     let out = PyDict::new(py);
     out.set_item(
