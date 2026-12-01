@@ -235,6 +235,29 @@ css = [
 ]
 
 [[package]]
+name = "bonsai-rs"
+version = "0.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "beartype" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/46/3c/f3432c7ea7ef4d9ab42754950894060db655445c2a1aa3edbba08d38099b/bonsai_rs-0.4.0-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:0594e72f33ebf6e608cc22fc8022d88b0f431e65e925b8369f22edad176f6055", size = 13701786, upload-time = "2026-11-30T13:01:08.363Z" },
+    { url = "https://files.pythonhosted.org/packages/35/a1/6a01fa9f91b678038c871c3953deb04939da45344ce7709063d96b4068f1/bonsai_rs-0.4.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:d0fd2b65a56c97bd134195786d9ad00d2163ba69bf53e6e7d99fae1784d7e1d2", size = 12897435, upload-time = "2026-11-30T13:01:12.076Z" },
+    { url = "https://files.pythonhosted.org/packages/87/aa/5ee55a2eb89478ef66878562bcded2cc6e52e9a8b9078f2efca77e59ea8f/bonsai_rs-0.4.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:d98d22c8a0b2f9a5b1259b214b92a58f1bff94595fa8deef922f701a8d61d3a1", size = 14594303, upload-time = "2026-11-30T13:01:14.363Z" },
+]
+
+[package.optional-dependencies]
+anndata = [
+    { name = "anndata", version = "0.11.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "anndata", version = "0.12.19", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "anndata", version = "0.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[[package]]
 name = "certifi"
 version = "2026.11.20"
 source = { registry = "https://pypi.org/simple" }
@@ -873,6 +896,30 @@ wheels = [
 ]
 
 [[package]]
+name = "edge-rs"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "beartype" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "polars" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6f/5c/e559063e2b0a08c49ad323be94fc47bad671f995250383e9dac8a25f6a2c/edge_rs-0.2.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:bc8b6392e940bfcad17f219721ab1b4f8a0b4ca1bbc62cede3c31e4a21cb7c72", size = 13611491, upload-time = "2026-11-30T14:46:08.556Z" },
+    { url = "https://files.pythonhosted.org/packages/53/9e/270a02d00720cd2aa8b776e36bfd2c68dcbe67f859239a70ecdd3968ca2c/edge_rs-0.2.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:6f9447288596fc4b1b70a46b7e0997a0a5add50b36ecba27ae9e2b0cee8f2eff", size = 12707044, upload-time = "2026-11-30T14:46:11.032Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/ba/9d4f26dde8bb8a10670fe30a8c3a2e7a9a7a2b5944221b0ddc84818fdb9b/edge_rs-0.2.0-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d6e87e4a0d8d2421c583f3f1c85a21f91ec7e394c151e03bb10e048174f4ef64", size = 13509079, upload-time = "2026-11-30T14:46:13.427Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/a0/6ef4f2b8e778f2d7c5a71abd75c254f22edc3ac2f7604f8b96a805348fa7/edge_rs-0.2.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:57f1c493a4a0cd42d8f15cf2e162e828e91258a7e07815d8ed9900a8247878cc", size = 14495236, upload-time = "2026-11-30T14:46:16.037Z" },
+]
+
+[package.optional-dependencies]
+anndata = [
+    { name = "anndata", version = "0.12.19", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "anndata", version = "0.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "formulaic" },
+]
+
+[[package]]
 name = "exceptiongroup"
 version = "1.3.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1091,9 +1138,12 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "interface-meta" },
     { name = "narwhals" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
-    { name = "pandas", version = "3.1.1", source = { registry = "https://pypi.org/simple" } },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "pandas", version = "3.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "typing-extensions" },
     { name = "wrapt" },
 ]
@@ -3546,6 +3596,34 @@ wheels = [
 ]
 
 [[package]]
+name = "polars"
+version = "2.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "polars-runtime-32" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/83/a3/69b118378276da546b6721b6b41a35c5a3de87f39c75779e4ef289f1aa56/polars-2.2.0.tar.gz", hash = "sha256:fce26202b9b6c3b6f4139dccef29ed46303d9461d30d9dab9965cc552e44c8b1", size = 925113, upload-time = "2026-11-24T18:18:26.64Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/03/bd/f7e92f928be51649fb5ab5b230a5a1ff86c43402836b8989d16c6491fe75/polars-2.2.0-py3-none-any.whl", hash = "sha256:892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f", size = 1031193, upload-time = "2026-11-24T18:15:56.74Z" },
+]
+
+[[package]]
+name = "polars-runtime-32"
+version = "2.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ab/28/bd0d5105c29fc0531bbaa2f12e079beed0af6a6499ca2a813c22d81b4da8/polars_runtime_32-2.2.0.tar.gz", hash = "sha256:cdc981fc9b4b046b5abf1fd79b5f09e41ecdcdf3017d394fedcc77c7567e2e41", size = 4426825, upload-time = "2026-11-24T18:18:27.86Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/08/a2/e324c50dc6946cdc0545df232a5e074ebfb4e892b54f2bc54f4be92dd30a/polars_runtime_32-2.2.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:f5ab0b343284506a11b01b77b70324772f65547e48043f272bb93aba83911559", size = 50759576, upload-time = "2026-11-24T18:15:59.757Z" },
+    { url = "https://files.pythonhosted.org/packages/43/29/e8c98673ab4a88fedf7bca8b45d937bb01998e25c9b160b4e242d6c6a395/polars_runtime_32-2.2.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:d4a718a61f58fe852c7770c7a706966d1830518dcb57aac9527eb7fa33924684", size = 45552326, upload-time = "2026-11-24T18:16:02.948Z" },
+    { url = "https://files.pythonhosted.org/packages/53/f9/539a01f4088bb874ac2288e9252d05b841c7c41ba2e40c160cbf56f54b66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:ea23b6151a3b87e575f5ede4cddbc2068d5a08ad371fbe3025ea9445389c8d74", size = 47778772, upload-time = "2026-11-24T18:16:05.931Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4e5aea725db862ebbaf7f54511d0b2a89b40c8e8fcf6b4ba8cd61331579c9ba9", size = 52143061, upload-time = "2026-11-24T18:16:08.85Z" },
+    { url = "https://files.pythonhosted.org/packages/01/f0/e6452e4b7ccb25e7a63b39c7be631285c1d2ad0d6fdd60e38881bd2ef42c/polars_runtime_32-2.2.0-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:28755e0890786cfa762141a8a927ac332bd236f599950012b414a7e1c35692b9", size = 47942625, upload-time = "2026-11-24T18:16:12.091Z" },
+    { url = "https://files.pythonhosted.org/packages/45/1e/6f8d85c61a7e98b12a595107acbd61a24d9ad743d9d0aab28ef55bb0c06a/polars_runtime_32-2.2.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:42252974155821799b161cb9e5166f1764375343cff3d5fbe2212643d0debb8a", size = 52216657, upload-time = "2026-11-24T18:16:15.039Z" },
+    { url = "https://files.pythonhosted.org/packages/98/b0/46ba9b0a91334c88d4e5d5108daccaeda1e77726ca11f31357191d7aae69/polars_runtime_32-2.2.0-cp311-abi3-win_amd64.whl", hash = "sha256:3f2d5e0a7d9e03aef11d382b36dc94246ab481b183ec3607a5d92c587f58dacf", size = 51306423, upload-time = "2026-11-24T18:16:18.099Z" },
+    { url = "https://files.pythonhosted.org/packages/87/41/67a04da817ce2cfe3cda95c7c3b8b654f01e80bb345905238bff85a6bce9/polars_runtime_32-2.2.0-cp311-abi3-win_arm64.whl", hash = "sha256:4f8ec9b7d419ffbba06226aa127444a8a2e9c9c9aeb6a5fb6d1a00c4f19744fe", size = 45845426, upload-time = "2026-11-24T18:16:57.896Z" },
+]
+
+[[package]]
 name = "pooch"
 version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4553,14 +4631,24 @@ dependencies = [
 
 [package.optional-dependencies]
 all = [
+    { name = "bonsai-rs", extra = ["anndata"] },
+    { name = "edge-rs", extra = ["anndata"], marker = "python_full_version >= '3.11'" },
     { name = "manifolds-rs", extra = ["anndata"] },
+]
+bonsai = [
+    { name = "bonsai-rs", extra = ["anndata"] },
 ]
 manifolds = [
     { name = "manifolds-rs", extra = ["anndata"] },
 ]
+nebula = [
+    { name = "edge-rs", extra = ["anndata"], marker = "python_full_version >= '3.11'" },
+]
 
 [package.dev-dependencies]
 dev = [
+    { name = "bonsai-rs", extra = ["anndata"] },
+    { name = "edge-rs", extra = ["anndata"], marker = "python_full_version >= '3.11'" },
     { name = "manifolds-rs", extra = ["anndata"] },
     { name = "maturin" },
     { name = "pytest" },
@@ -4568,6 +4656,8 @@ dev = [
     { name = "ty" },
 ]
 docs = [
+    { name = "bonsai-rs", extra = ["anndata"] },
+    { name = "edge-rs", extra = ["anndata"], marker = "python_full_version >= '3.11'" },
     { name = "manifolds-rs", extra = ["anndata"] },
     { name = "mkdocs" },
     { name = "mkdocs-jupyter", version = "0.26.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -4594,16 +4684,20 @@ vignettes = [
 requires-dist = [
     { name = "anndata", specifier = ">=0.10" },
     { name = "beartype", specifier = ">=0.19" },
+    { name = "bonsai-rs", extras = ["anndata"], marker = "extra == 'bonsai'", specifier = ">=0.4.0" },
+    { name = "edge-rs", extras = ["anndata"], marker = "python_full_version >= '3.11' and extra == 'nebula'", specifier = ">=0.2.0" },
     { name = "manifolds-rs", extras = ["anndata"], marker = "extra == 'manifolds'", specifier = ">=0.7.3" },
     { name = "numpy", specifier = ">=1.23" },
     { name = "pandas", specifier = ">=1.5" },
-    { name = "scbix", extras = ["manifolds"], marker = "extra == 'all'" },
+    { name = "scbix", extras = ["manifolds", "nebula", "bonsai"], marker = "extra == 'all'" },
     { name = "scipy", specifier = ">=1.8" },
 ]
-provides-extras = ["all", "manifolds"]
+provides-extras = ["all", "bonsai", "manifolds", "nebula"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "bonsai-rs", extras = ["anndata"], specifier = ">=0.4.0" },
+    { name = "edge-rs", extras = ["anndata"], marker = "python_full_version >= '3.11'", specifier = ">=0.2.0" },
     { name = "manifolds-rs", extras = ["anndata"], specifier = ">=0.7.3" },
     { name = "maturin", specifier = ">=1.15,<2.0" },
     { name = "pytest", specifier = ">=8" },
@@ -4611,6 +4705,8 @@ dev = [
     { name = "ty", specifier = ">=0.0.1" },
 ]
 docs = [
+    { name = "bonsai-rs", extras = ["anndata"], specifier = ">=0.4.0" },
+    { name = "edge-rs", extras = ["anndata"], marker = "python_full_version >= '3.11'", specifier = ">=0.2.0" },
     { name = "manifolds-rs", extras = ["anndata"], specifier = ">=0.7.3" },
     { name = "mkdocs", specifier = ">=1.6" },
     { name = "mkdocs-jupyter", specifier = ">=0.25" },

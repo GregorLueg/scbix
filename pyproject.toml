@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "scbix"
-description = "Rust implementations of single cell methods for AnnData: UMAP and t-SNE via manifolds-rs, and scDblFinder via Bixverse."
+description = "Rust implementations of single cell methods for AnnData: UMAP and t-SNE via manifolds-rs, NEBULA via edge-rs, Sanity and Bonsai via bonsai-rs, and scDblFinder and SEACells via Bixverse."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
@@ -27,7 +27,11 @@ Repository = "https://github.com/GregorLueg/scbix"
 [project.optional-dependencies]
 # `scbix.tl.umap` / `scbix.tl.tsne`.
 manifolds = ["manifolds-rs[anndata]>=0.7.3"]
-all = ["scbix[manifolds]"]
+# `scbix.tl.nebula`. edge-rs needs Python >= 3.11; on 3.10 the extra installs nothing.
+nebula = ["edge-rs[anndata]>=0.2.0; python_version >= '3.11'"]
+# `scbix.tl.sanity` / `scbix.tl.bonsai`.
+bonsai = ["bonsai-rs[anndata]>=0.4.0"]
+all = ["scbix[manifolds,nebula,bonsai]"]
 
 [dependency-groups]
 dev = [
@@ -36,6 +40,8 @@ dev = [
     "ruff>=0.9",
     "ty>=0.0.1",
     "manifolds-rs[anndata]>=0.7.3",
+    "edge-rs[anndata]>=0.2.0; python_version >= '3.11'",
+    "bonsai-rs[anndata]>=0.4.0",
 ]
 # mkdocstrings reads the installed package: `maturin develop --release` first.
 docs = [
@@ -44,6 +50,8 @@ docs = [
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.27",
     "manifolds-rs[anndata]>=0.7.3",
+    "edge-rs[anndata]>=0.2.0; python_version >= '3.11'",
+    "bonsai-rs[anndata]>=0.4.0",
 ]
 # Executes `docs/vignettes/*.py` into their `.ipynb` twins: `dev/vignettes.py`.
 vignettes = [

@@ -14,6 +14,31 @@ cover the estimators and every keyword argument passed through.
     options:
       show_root_full_path: false
 
+## NEBULA
+
+From [edge-rs](https://gregorlueg.github.io/edge-rs/), extra `nebula`.
+`scbix.tl.nebula` is this function. edge-rs needs Python 3.11 or later, so on
+3.10 the extra installs nothing.
+
+::: edge_rs.nebula
+    options:
+      show_root_full_path: false
+
+## Sanity and Bonsai
+
+From [bonsai-rs](https://gregorlueg.github.io/bonsai-rs/), extra `bonsai`.
+`scbix.tl.sanity` and `scbix.tl.bonsai` are `bonsai_rs.anndata.sanity` and
+`bonsai_rs.anndata.bonsai`. Both leave `adata` untouched and return a result
+carrying cell and gene names.
+
+::: bonsai_rs._anndata.sanity
+    options:
+      show_root_full_path: false
+
+::: bonsai_rs._anndata.bonsai
+    options:
+      show_root_full_path: false
+
 ## scDblFinder
 
 `scbix.tl.scdblfinder` is available in the base install and reads raw counts from

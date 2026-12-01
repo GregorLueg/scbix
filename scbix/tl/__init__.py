@@ -1,7 +1,8 @@
 """Tools, scanpy style: `fn(adata, *, ..., key_added=..., copy=False)`.
 
-`umap` and `tsne` are the `manifolds_rs` functions themselves, imported on
-first access so the `manifolds` extra stays optional.
+`umap` and `tsne` (manifolds-rs), `nebula` (edge-rs), `sanity` and `bonsai`
+(bonsai-rs) are the sibling wheels' own AnnData functions, imported on first
+access so their extras stay optional.
 """
 
 from typing import TYPE_CHECKING
@@ -16,6 +17,9 @@ __all__ = [
     "KnnParams",
     "ScdblfinderParams",
     "SeacellsParams",
+    "bonsai",
+    "nebula",
+    "sanity",
     "scdblfinder",
     "seacells",
     "tsne",
@@ -23,6 +27,8 @@ __all__ = [
 ]
 
 if TYPE_CHECKING:
+    from bonsai_rs._anndata import bonsai, sanity
+    from edge_rs import nebula
     from manifolds_rs import tsne, umap
 
 
