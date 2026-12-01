@@ -1,22 +1,17 @@
 //! In-memory CPU SEACells over a cell embedding.
 
-use std::panic::catch_unwind;
-
 use bixverse_sc::{
     mc_generation::{
         generate::seacells_fit,
         seacells::{SEACellsParams, SeacellsFitResult},
     },
-    sc_processing::knn::{generate_knn_with_dist, parse_knn_method},
+    sc_processing::knn::generate_knn_with_dist,
 };
 use faer::MatRef;
-use numpy::{IntoPyArray, PyArray2, PyArrayMethods, PyUntypedArray, PyUntypedArrayMethods};
-use pyo3::{
-    exceptions::{PyRuntimeError, PyValueError},
-    prelude::*,
-    types::PyDict,
-};
+use numpy::{IntoPyArray, PyArray2, PyArrayMethods, PyUntypedArrayMethods};
+use pyo3::{exceptions::PyValueError, prelude::*, types::PyDict};
 
+/// Search neighbours and fit SEACells on the private embedding.
 fn fit_embedding(
     embedding: MatRef<'_, f32>,
     params: &SEACellsParams,
@@ -28,16 +23,13 @@ fn fit_embedding(
         return Err("use_rep must contain at least two cells and one component".into());
     }
     if !(1..=n).contains(&params.n_sea_cells) {
-        return Err("n_metacells must be between 1 and n_obs".into());
+        return Err("n_sea_cells must be between 1 and n_obs".into());
     }
     if !(1..n).contains(&k) {
-        return Err("n_neighbors must be positive and smaller than n_obs".into());
+        return Err("k must be positive and smaller than n_obs".into());
     }
     if params.max_iter < params.min_iter {
         return Err(format!("max_iter must be at least {}", params.min_iter));
-    }
-    if parse_knn_method(&params.knn_params.knn_method).is_none() {
-        return Err("knn_method must be kmknn, exhaustive, hnsw, annoy, nndescent, or ivf".into());
     }
     if (0..n).any(|row| (0..embedding.ncols()).any(|col| !embedding[(row, col)].is_finite())) {
         return Err("use_rep must contain only finite float32 values".into());
@@ -53,14 +45,7 @@ fn fit_embedding(
     for (row, (neighbors, distances)) in indices.iter().zip(&distances).enumerate() {
         if neighbors.len() != k || distances.len() != k {
             return Err(format!(
-                "SEACells neighbour search returned a short row ({row}); try fewer n_neighbors or an exact method"
-            ));
-        }
-        if neighbors.iter().any(|&j| j >= n || j == row)
-            || distances.iter().any(|d| !d.is_finite() || *d < 0.0)
-        {
-            return Err(format!(
-                "SEACells neighbour search returned invalid distances or indices in row {row}"
+                "SEACells neighbour search returned a short row ({row}); try a smaller k or an exact method"
             ));
         }
         // The upstream RBF divides by the product of two median distances.
@@ -73,20 +58,18 @@ fn fit_embedding(
         }
     }
 
-    let result = seacells_fit(embedding, &indices, &distances, params, seed, 0)
-        .map_err(|err| format!("SEACells fit failed: {err}"))?;
-    if result.3.iter().any(|rss| !rss.is_finite()) {
-        return Err("SEACells fit produced non-finite RSS; check the embedding scale".into());
-    }
-    Ok(result)
+    seacells_fit(embedding, &indices, &distances, params, seed, 0)
+        .map_err(|err| format!("SEACells fit failed: {err}"))
 }
 
+/// Infer convergence from the RSS history until upstream exposes a flag.
 fn converged(rss: &[f32], params: &SEACellsParams) -> bool {
     let n_iter = rss.len().saturating_sub(1);
     n_iter >= params.min_iter.max(2)
         && (rss[n_iter - 1] - rss[n_iter]).abs() < params.convergence_epsilon * rss[0]
 }
 
+/// Remap occupied groups to categorical codes.
 fn compact_groups(
     assignments: &mut [usize],
     groups: Vec<Vec<usize>>,
@@ -106,72 +89,28 @@ fn compact_groups(
     (occupied, archetypes)
 }
 
+/// Fit CPU SEACells and return cell-aligned assignments and diagnostics.
 #[pyfunction]
-#[pyo3(signature = (embedding, n_metacells, n_neighbors, knn_method, max_iter, seed))]
 pub(crate) fn seacells<'py>(
     py: Python<'py>,
-    embedding: &Bound<'py, PyUntypedArray>,
-    n_metacells: usize,
-    n_neighbors: Option<usize>,
-    knn_method: Option<&str>,
-    max_iter: Option<usize>,
+    embedding: &Bound<'py, PyArray2<f32>>,
+    params: &Bound<'py, PyDict>,
     seed: usize,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let kwargs = PyDict::new(py);
-    kwargs.set_item("dtype", "float32")?;
-    kwargs.set_item("order", "C")?;
-    // A read-only borrow alone cannot stop Python aliases writing during detach.
-    kwargs.set_item("copy", true)?;
-    let snapshot = py
-        .import("numpy")?
-        .call_method("array", (embedding,), Some(&kwargs))?;
-    let embedding = snapshot.cast::<PyArray2<f32>>()?.try_readonly()?;
+    let params: SEACellsParams = pythonize::depythonize(params.as_any())
+        .map_err(|err| PyValueError::new_err(format!("invalid SEACells parameters: {err}")))?;
     let shape = embedding.shape();
+    // The detached fit must never borrow caller-owned memory.
+    let snapshot = PyArray2::zeros(py, [shape[0], shape[1]], false);
+    embedding.copy_to(&snapshot)?;
+    let embedding = snapshot.try_readonly()?;
     let mat = MatRef::from_row_major_slice(embedding.as_slice()?, shape[0], shape[1]);
-    let mut params = SEACellsParams {
-        n_sea_cells: n_metacells,
-        ..Default::default()
-    };
-    if let Some(k) = n_neighbors {
-        params.knn_params.k = k;
-    }
-    if let Some(method) = knn_method {
-        params.knn_params.knn_method = method.to_ascii_lowercase();
-    }
-    if let Some(limit) = max_iter {
-        params.max_iter = limit;
-    }
     let (mut assignments, groups, archetypes, rss) = py
-        .detach(|| catch_unwind(|| fit_embedding(mat, &params, seed)))
-        .map_err(|panic| {
-            let detail = panic
-                .downcast_ref::<String>()
-                .map(String::as_str)
-                .or_else(|| panic.downcast_ref::<&str>().copied())
-                .unwrap_or("unknown Rust panic");
-            PyRuntimeError::new_err(format!("Bixverse SEACells failed internally: {detail}"))
-        })?
+        .detach(|| fit_embedding(mat, &params, seed))
         .map_err(PyValueError::new_err)?;
-
     let (occupied, archetypes) = compact_groups(&mut assignments, groups, archetypes);
 
-    let effective = PyDict::new(py);
-    effective.set_item("n_metacells", params.n_sea_cells)?;
-    effective.set_item("n_neighbors", params.knn_params.k)?;
-    effective.set_item("knn_method", &params.knn_params.knn_method)?;
-    effective.set_item("metric", &params.knn_params.ann_dist)?;
-    effective.set_item("seed", seed)?;
-    effective.set_item("max_iter", params.max_iter)?;
-    effective.set_item("min_iter", params.min_iter)?;
-    effective.set_item("max_fw_iters", params.max_fw_iters)?;
-    effective.set_item("convergence_epsilon", params.convergence_epsilon)?;
-    effective.set_item("graph_building", &params.graph_building)?;
-    effective.set_item("greedy_threshold", params.greedy_threshold)?;
-    effective.set_item("pruning", params.pruning)?;
-    effective.set_item("pruning_threshold", params.pruning_threshold)?;
-
     let out = PyDict::new(py);
-    out.set_item("params", effective)?;
     out.set_item("n_iter", rss.len() - 1)?;
     out.set_item("converged", converged(&rss, &params))?;
     out.set_item("assignments", assignments.into_pyarray(py))?;

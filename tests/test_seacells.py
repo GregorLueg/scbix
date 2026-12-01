@@ -3,8 +3,12 @@
 import anndata as ad
 import numpy as np
 import pytest
+from beartype.roar import BeartypeCallHintParamViolation
 
 import scbix as sb
+from scbix.tl import KnnParams, SeacellsParams
+
+pytestmark = pytest.mark.native
 
 
 @pytest.fixture
@@ -20,7 +24,15 @@ def cells():
     "method", ["kmknn", "exhaustive", "hnsw", "annoy", "nndescent", "ivf"]
 )
 def test_knn_methods(cells, method):
-    assert sb.tl.seacells(cells, n_metacells=8, knn_method=method) is None
+    assert (
+        sb.tl.seacells(
+            cells,
+            seacells_params=SeacellsParams(
+                n_sea_cells=8, knn=KnnParams(knn_method=method)
+            ),
+        )
+        is None
+    )
     assert cells.X is None
     labels = cells.obs["seacells"]
     info = cells.uns["seacells"]
@@ -42,20 +54,24 @@ def test_reproducibility_and_coercion(cells):
     wider[:, ::2] = pca
     cells.obsm["X_pca_harmony"] = wider[:, ::2]
     assert not cells.obsm["X_pca_harmony"].flags.c_contiguous
-    sb.tl.seacells(cells, n_metacells=8, seed=9)
+    sb.tl.seacells(cells, seacells_params=SeacellsParams(n_sea_cells=8), seed=9)
     sb.tl.seacells(
-        cells, n_metacells=8, seed=9, use_rep="X_pca_harmony", key_added="harmony"
+        cells,
+        seacells_params=SeacellsParams(n_sea_cells=8),
+        seed=9,
+        use_rep="X_pca_harmony",
+        key_added="harmony",
     )
     np.testing.assert_array_equal(cells.obs["seacells"], cells.obs["harmony"])
     for key in ["rss", "archetype_obs_names"]:
         np.testing.assert_array_equal(
             cells.uns["seacells"][key], cells.uns["harmony"][key]
         )
-    assert cells.uns["seacells"]["params"]["n_neighbors"] == 15
+    assert cells.uns["seacells"]["params"]["k"] == 15
 
 
 def test_convergence_and_h5ad(cells, tmp_path):
-    sb.tl.seacells(cells, n_metacells=8, max_iter=10)
+    sb.tl.seacells(cells, seacells_params=SeacellsParams(n_sea_cells=8, max_iter=10))
     info = cells.uns["seacells"]
     assert info["n_iter"] == len(info["rss"]) - 1 == 10
     rss = info["rss"]
@@ -76,11 +92,11 @@ def test_convergence_and_h5ad(cells, tmp_path):
 @pytest.mark.parametrize(
     ("kwargs", "message"),
     [
-        ({"n_metacells": 0}, "n_metacells"),
-        ({"n_metacells": 97}, "n_metacells"),
-        ({"n_metacells": True}, "n_metacells"),
-        ({"n_neighbors": 96}, "n_neighbors"),
-        ({"n_neighbors": 0}, "n_neighbors"),
+        ({"n_sea_cells": 0}, "n_sea_cells"),
+        ({"n_sea_cells": 97}, "n_sea_cells"),
+        ({"n_sea_cells": True}, "n_sea_cells"),
+        ({"k": 96}, "k"),
+        ({"k": 0}, "k"),
         ({"max_iter": 9}, "max_iter"),
         ({"seed": -1}, "seed"),
         ({"knn_method": "cagra"}, "knn_method"),
@@ -90,8 +106,19 @@ def test_convergence_and_h5ad(cells, tmp_path):
     ],
 )
 def test_invalid_parameters(cells, kwargs, message):
-    with pytest.raises((TypeError, ValueError), match=message):
-        sb.tl.seacells(cells, **({"n_metacells": 8} | kwargs))
+    with pytest.raises(
+        (TypeError, ValueError, BeartypeCallHintParamViolation), match=message
+    ):
+        kwargs = kwargs.copy()
+        knn = KnnParams(
+            **{k: kwargs.pop(k) for k in ("k", "knn_method") if k in kwargs}
+        )
+        params = SeacellsParams(
+            n_sea_cells=kwargs.pop("n_sea_cells", 8),
+            max_iter=kwargs.pop("max_iter", 100),
+            knn=knn,
+        )
+        sb.tl.seacells(cells, seacells_params=params, **kwargs)
     assert "seacells" not in cells.obs and "seacells" not in cells.uns
 
 
@@ -99,19 +126,22 @@ def test_invalid_parameters(cells, kwargs, message):
 def test_invalid_embeddings(cells, value):
     cells.obsm["X_pca"][:] = value
     with pytest.raises(ValueError, match=r"finite|bandwidth"):
-        sb.tl.seacells(cells, n_metacells=8)
+        sb.tl.seacells(cells, seacells_params=SeacellsParams(n_sea_cells=8))
 
 
 def test_view_and_existing_output(cells):
     view = cells[:80]
     with pytest.raises(ValueError, match="view"):
-        sb.tl.seacells(view, n_metacells=8)
+        sb.tl.seacells(view, seacells_params=SeacellsParams(n_sea_cells=8))
     assert view.is_view
     cells.uns["seacells"] = "existing data"
-    with pytest.raises(ValueError, match="already exists"):
-        sb.tl.seacells(cells, n_metacells=8)
+    params = SeacellsParams(n_sea_cells=8)
+    copied = sb.tl.seacells(cells, seacells_params=params, copy=True)
+    assert copied is not None
+    assert "seacells" in copied.obs and "seacells" not in cells.obs
     assert cells.uns["seacells"] == "existing data"
-    assert "seacells" not in cells.obs
+    sb.tl.seacells(cells, seacells_params=params)
+    assert cells.uns["seacells"]["params"]["k"] == 15
 
 
 def test_matches_bixverse_wheel(cells, tmp_path):
@@ -141,8 +171,14 @@ def test_matches_bixverse_wheel(cells, tmp_path):
         0,
     )
 
-    sb.tl.seacells(cells, n_metacells=8, n_neighbors=25, knn_method="exhaustive")
+    sb.tl.seacells(
+        cells,
+        seacells_params=SeacellsParams(
+            n_sea_cells=8, knn=KnnParams(k=25, knn_method="exhaustive")
+        ),
+    )
     info = cells.uns["seacells"]
+    assert np.isfinite(info["rss"]).all()
     np.testing.assert_allclose(info["rss"], expected["rss"], rtol=1e-5)
     np.testing.assert_array_equal(
         info["archetype_obs_names"], cells.obs_names.take(expected["archetypes"])
@@ -158,6 +194,20 @@ def test_greedy_failure_leaves_anndata_untouched():
     adata.obsm["X_pca"] = (
         np.random.default_rng(19).normal(size=(20, 2)).astype(np.float32)
     )
-    with pytest.raises(RuntimeError, match="SEACells failed internally"):
-        sb.tl.seacells(adata, n_metacells=15)
+    with pytest.raises(BaseException) as failure:
+        sb.tl.seacells(adata, seacells_params=SeacellsParams(n_sea_cells=15))
+    assert type(failure.value).__name__ == "PanicException"
     assert "seacells" not in adata.obs and "seacells" not in adata.uns
+
+
+def test_obsm_accessor_matches_string(cells):
+    acc = pytest.importorskip("anndata.acc")
+    params = SeacellsParams(n_sea_cells=8)
+    sb.tl.seacells(cells, seacells_params=params)
+    sb.tl.seacells(
+        cells, seacells_params=params, use_rep=acc.A.obsm["X_pca"], key_added="accessor"
+    )
+    np.testing.assert_array_equal(cells.obs["accessor"], cells.obs["seacells"])
+    assert cells.uns["accessor"]["params"]["use_rep"] == "X_pca"
+    with pytest.raises(ValueError, match="obsm accessor"):
+        sb.tl.seacells(cells, seacells_params=params, use_rep=acc.A.varm["X_pca"])

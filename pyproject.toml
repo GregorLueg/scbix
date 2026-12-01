@@ -12,7 +12,7 @@ authors = [
     { name = "Thomas Sirchi", email = "thomasirchi@gmail.com" },
 ]
 requires-python = ">=3.10"
-dependencies = ["anndata>=0.10", "beartype>=0.19", "numpy>=1.23", "scipy>=1.8"]
+dependencies = ["anndata>=0.10", "beartype>=0.19", "numpy>=1.23", "pandas>=1.5", "scipy>=1.8"]
 dynamic = ["version"]
 classifiers = [
     "Programming Language :: Rust",

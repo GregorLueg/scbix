@@ -13,8 +13,9 @@ x = np.random.default_rng(19).normal(size=(20, 2)).astype(np.float32)
 adata = ad.AnnData(shape=(len(x), 0))
 adata.obsm["X_pca"] = x
 try:
-    sb.tl.seacells(adata, n_metacells=15, seed=42)
-except RuntimeError as err:
+    sb.tl.seacells(adata, seacells_params=sb.tl.SeacellsParams(n_sea_cells=15), seed=42)
+except BaseException as err:
+    assert type(err).__name__ == "PanicException"
     print(err)
     assert "seacells" not in adata.obs and "seacells" not in adata.uns
 else:
@@ -22,12 +23,9 @@ else:
 PY
 ```
 
-Observed exception: `Bixverse SEACells failed internally: called
-Option::unwrap() on a None value`. The default Rust panic hook also prints
-diagnostics on stderr. The panic originates in the greedy center search at
-`partial_cmp(...).unwrap()` when two scores cannot be ordered. The binding
-catches the unwind before any output assignment. The benchmark does not
-patch or retry the algorithm with alternate parameters.
+PyO3 surfaces the upstream panic as `PanicException` before scbix writes any
+outputs. The panic originates in the greedy centre search at
+`partial_cmp(...).unwrap()` when two scores cannot be ordered.
 
 The earlier review reproduced the failure for five of five fit seeds with
 15 requested metacells. All five succeeded on the same embedding with five

@@ -21,15 +21,11 @@ class _SeacellsResult(TypedDict):
     occupied: list[int]
     archetypes: NDArray[np.uintp]
     rss: NDArray[np.float32]
-    params: dict[str, str | int | float | bool]
     n_iter: int
     converged: bool
 
 def seacells(
-    embedding: NDArray[np.generic],
-    n_metacells: int,
-    n_neighbors: int | None,
-    knn_method: str | None,
-    max_iter: int | None,
+    embedding: NDArray[np.float32],
+    params: dict[str, object],
     seed: int,
 ) -> _SeacellsResult: ...

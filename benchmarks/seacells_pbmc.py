@@ -181,7 +181,9 @@ def fit_worker(path, engine, output):
 
         native_s = 0.0
         _scbix.seacells = timed
-        tl.seacells(obj, n_metacells=target, seed=SEED)
+        tl.seacells(
+            obj, seacells_params=tl.SeacellsParams(n_sea_cells=target), seed=SEED
+        )
         meta = obj.uns["seacells"]
         rss, converged = meta["rss"], meta["converged"]
         labels = obj.obs["seacells"].cat.codes.to_numpy()

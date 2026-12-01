@@ -49,7 +49,7 @@ Fit CPU SEACells on an AnnData embedding:
 ```python
 import scbix as sb
 
-sb.tl.seacells(adata, n_metacells=500, use_rep="X_pca")
+sb.tl.seacells(adata, seacells_params=sb.tl.SeacellsParams(n_sea_cells=500))
 ```
 
 Assignments are stored in `adata.obs["seacells"]` and fit diagnostics in
