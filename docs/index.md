@@ -16,8 +16,8 @@ results back to h5ad.
 | `tl.umap`, `tl.tsne` | [manifolds-rs](https://gregorlueg.github.io/manifolds-rs/) | `manifolds` | shipped |
 | [`tl.nebula`](api/tl.md#nebula) | [edge-rs](https://gregorlueg.github.io/edge-rs/) | `nebula` | shipped |
 | [`tl.sanity`, `tl.bonsai`](api/tl.md#sanity-and-bonsai) | [bonsai-rs](https://gregorlueg.github.io/bonsai-rs/) | `bonsai` | shipped |
-| [`tl.scdblfinder`](api/tl.md) | bixverse | none | shipped |
-| [`tl.seacells`](api/tl.md) | bixverse | none | shipped |
+| [`tl.scdblfinder`](api/tl.md#scdblfinder) | bixverse | none | shipped |
+| [`tl.seacells`](api/tl.md#seacells) | bixverse | none | shipped |
 
 The re-exported functions are the sibling package's own: same signature, same
 docstring, maintained there.
@@ -47,4 +47,9 @@ sb.tl.umap(adata)
 sc.pl.umap(adata, color="louvain")
 ```
 
-More in the [embeddings vignette](vignettes/embeddings.ipynb).
+More in the [embeddings](vignettes/embeddings.ipynb) and
+[doublets and metacells](vignettes/doublets_metacells.ipynb) vignettes. The
+re-exported tools have theirs upstream:
+[NEBULA](https://gregorlueg.github.io/edge-rs/vignettes/nebula_anndata/),
+[Sanity and Bonsai](https://gregorlueg.github.io/bonsai-rs/guide/) and
+[manifolds-rs](https://gregorlueg.github.io/manifolds-rs/vignettes/umap_pacmap/).
