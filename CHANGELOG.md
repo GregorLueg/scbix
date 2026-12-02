@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0 (in progress)
+## 0.1.1
+
+**Fixes**
+
+- `tl.seacells` uses bixverse-sc 0.13.0. Asking for `n_sea_cells` close to
+  `n_obs` no longer panics. Errors for bad kNN graphs and `n_sea_cells` now
+  come from bixverse. Results are the same at the same seed.
+
+## 0.1.0
 
 First release.
 
