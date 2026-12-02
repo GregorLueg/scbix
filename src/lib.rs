@@ -1,15 +1,14 @@
 //! Python bindings behind `scbix`.
 //!
-//! Assembles the `_scbix` extension module: `__version__`, `gpu_available`,
-//! and the pyfunctions from the modules below.
+//! Assembles the `_scbix` extension module: `__version__` and the pyfunctions
+//! from the modules below.
 
 use pyo3::prelude::*;
 
 mod doublets;
-mod error;
-mod gpu;
 mod seacells;
 
+/// The `_scbix` extension module.
 #[pymodule]
 fn _scbix(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
