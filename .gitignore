@@ -1,0 +1,17 @@
+notebooks/*
+
+# Build and tool output
+target/
+.venv/
+__pycache__/
+*.so
+.pytest_cache/
+.ruff_cache/
+
+# mkdocs build output
+site/
+
+# scanpy dataset downloads
+data/
+docs/vignettes/data/
+.cache/

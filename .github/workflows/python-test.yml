@@ -1,0 +1,21 @@
+name: Test the Python bindings
+
+# The name matters. python-release.yml keys its workflow_run trigger off it,
+# so renaming this silently stops every release.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    uses: GregorLueg/personal-actions/.github/workflows/python-maturin-test.yml@v1
+    with:
+      working-directory: .
+      package: scbix
