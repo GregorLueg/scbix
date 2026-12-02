@@ -145,7 +145,7 @@ for run in runs.values():
     run.obs = run.obs[[]]
 batches = ad.concat(runs, label="batch", index_unique="-", join="inner")
 batches.var["symbol"] = (
-    runs["pbmc3k"].var.loc[batches.var_names, "Symbol_TENx"].astype(str).values
+    runs["pbmc3k"].var["Symbol_TENx"].reindex(batches.var_names).astype(str).values
 )
 batches
 

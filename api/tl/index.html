@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://gregorlueg.github.io/scbix/api/tl/">
       
       
-        <link rel="prev" href="../../vignettes/embeddings/">
+        <link rel="prev" href="../../vignettes/doublets_metacells/">
       
       
       
@@ -424,6 +424,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vignettes/doublets_metacells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Doublets and metacells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://gregorlueg.github.io/edge-rs/vignettes/nebula_anndata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA on AnnData (edge-rs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://gregorlueg.github.io/bonsai-rs/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sanity and Bonsai (bonsai-rs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://gregorlueg.github.io/manifolds-rs/vignettes/umap_pacmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UMAP, PaCMAP and t-SNE (manifolds-rs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -586,6 +698,61 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#nebula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NEBULA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edge_rs.nebula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;nebula
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sanity-and-bonsai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sanity and Bonsai
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bonsai_rs._anndata.sanity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;sanity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bonsai_rs._anndata.bonsai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;bonsai
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scdblfinder" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -702,6 +869,39 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;seacells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scbix.tl.bonsai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;bonsai
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scbix.tl.sanity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;sanity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scbix.tl.nebula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;nebula
       
     </span>
   </a>
@@ -811,6 +1011,61 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#nebula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NEBULA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edge_rs.nebula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;nebula
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sanity-and-bonsai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sanity and Bonsai
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bonsai_rs._anndata.sanity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;sanity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bonsai_rs._anndata.bonsai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;bonsai
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scdblfinder" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -927,6 +1182,39 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;seacells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scbix.tl.bonsai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;bonsai
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scbix.tl.sanity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;sanity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scbix.tl.nebula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;nebula
       
     </span>
   </a>
@@ -1568,19 +1856,1054 @@ not available on <code>device</code>.</p>
 
     </div>
 
+</div><h2 id="nebula">NEBULA<a class="headerlink" href="#nebula" title="Permanent link">&para;</a></h2>
+<p>From <a href="https://gregorlueg.github.io/edge-rs/">edge-rs</a>, extra <code>nebula</code>.
+<code>scbix.tl.nebula</code> is this function. edge-rs needs Python 3.11 or later, so on
+3.10 the extra installs nothing.</p>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="edge_rs.nebula" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">nebula</span>
+
+
+<a href="#edge_rs.nebula" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">nebula</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">adata</span><span class="p">:</span> <span class="n"><span title="anndata.AnnData">AnnData</span></span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">subject_key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">design</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.DataFrame">DataFrame</span></span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"counts"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">genes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Index">Index</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">mask_obs</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">offset</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="o">|</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="float">float</span></span><span class="p">]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">method</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s2">"ln"</span><span class="p">,</span> <span class="s2">"hl"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"ln"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">cpc</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.005</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">mincp</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">min_subjects</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">shrink_dispersion</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">gene_block_size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">device</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"gpu"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="edge_rs._anndata.NebulaFit">NebulaFit</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>NEBULA's negative binomial gamma mixed model, per gene.</p>
+<p>The variance splits into a subject-level random effect and a cell-level
+overdispersion, so donors are modelled rather than pseudoreplicated. A fit
+takes milliseconds to seconds per gene, so pass the HVGs or a candidate set
+as <code>genes</code> rather than all of them. Cells need not be sorted by subject.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>adata</code>
+            </td>
+            <td>
+                  <code><span title="anndata.AnnData">AnnData</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Annotated data matrix with raw counts.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>subject_key</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>obs column with the subject (donor), the random effect.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>design</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.DataFrame">DataFrame</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A Formulaic formula over obs, e.g.
+<code>"~ condition * age"</code>, or a precomputed design with one row per
+obs. A DataFrame is matched to <code>obs_names</code> by its index and its
+columns name the coefficients; an array goes by position and its
+coefficients by number. Formulaic treatment codes against the
+first level (category order, else sorted) and names the columns
+<code>condition[T.treated]</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where the counts are. <code>None</code> reads <code>X</code>, <code>"raw"</code> reads
+<code>adata.raw.X</code> unless a layer of that name exists.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;counts&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>genes</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Index">Index</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Gene names or a boolean mask over var. <code>None</code> fits every gene.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask_obs</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fit only these cells, e.g. one cell type, without
+subsetting the AnnData. A boolean array over obs, a boolean Series
+matched to <code>obs_names</code> by its index, or the name of a boolean obs
+column. <code>None</code> fits every cell. The default offset is still each
+cell's library size over every gene.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>offset</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="float">float</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Strictly positive scaling per cell, one per obs. A Series is
+matched to <code>obs_names</code> by its index, anything else by position.
+<code>None</code> uses the library size over every gene of the layer.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>method</code>
+            </td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;ln&#39;, &#39;hl&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"ln"</code> for NEBULA-LN, <code>"hl"</code> for NEBULA-HL. LN falls back
+to HL below 30 cells per subject, as in R.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;ln&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cpc</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Drop a gene whose mean count per cell is at most this.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.005</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mincp</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Drop a gene expressed in fewer cells than this.</p>
+              </div>
+            </td>
+            <td>
+                  <code>5</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_subjects</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Drop a gene fewer subjects than this express. <code>0</code> is off.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>shrink_dispersion</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Also shrink the cell-level overdispersions towards
+an empirical Bayes prior. Does not change the test.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gene_block_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Genes transposed and fitted at a time. Bounds the
+memory on top of the counts.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1000</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;cpu&#39;, &#39;gpu&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"gpu"</code> runs the penalised fits on the wgpu device (Metal,
+Vulkan or DX12) in <code>float32</code>, so results land close to the CPU
+path but not on it. A design of categoricals only runs the CPU
+path anyway, which is faster there. Check
+<code>edge_rs.gpu_available()</code> first.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;cpu&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="edge_rs._anndata.NebulaFit">NebulaFit</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The <code>NebulaFit</code> over the genes that passed the expression filter, in</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="edge_rs._anndata.NebulaFit">NebulaFit</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>input order. Its <code>test</code> runs the Wald test.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>On a missing layer or column, non-integral counts, a
+two-sided formula, a design of the wrong shape or not of full
+rank, a bad offset, or no gene passing the filter.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>device="gpu"</code> and no usable GPU.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="references" open>
+  <summary>References</summary>
+  <p>He et al., Communications Biology 4, 629, 2021.</p>
+</details>
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">edge_rs</span><span class="o">.</span><span class="n">nebula</span><span class="p">(</span><span class="n">adata</span><span class="p">,</span> <span class="s2">"donor"</span><span class="p">,</span> <span class="s2">"~ condition + age"</span><span class="p">,</span> <span class="n">genes</span><span class="o">=</span><span class="n">hvgs</span><span class="p">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">test</span><span class="p">(</span><span class="n">coef</span><span class="o">=</span><span class="s2">"condition[T.treated]"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"p_value"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">test</span><span class="p">(</span><span class="n">coef</span><span class="o">=</span><span class="s2">"age"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div><h2 id="sanity-and-bonsai">Sanity and Bonsai<a class="headerlink" href="#sanity-and-bonsai" title="Permanent link">&para;</a></h2>
+<p>From <a href="https://gregorlueg.github.io/bonsai-rs/">bonsai-rs</a>, extra <code>bonsai</code>.
+<code>scbix.tl.sanity</code> and <code>scbix.tl.bonsai</code> are <code>bonsai_rs.anndata.sanity</code> and
+<code>bonsai_rs.anndata.bonsai</code>. Both leave <code>adata</code> untouched and return a result
+carrying cell and gene names.</p>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="bonsai_rs._anndata.sanity" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">sanity</span>
+
+
+<a href="#bonsai_rs._anndata.sanity" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">sanity</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">adata</span><span class="p">:</span> <span class="n"><span title="anndata.AnnData">AnnData</span></span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"counts"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">genes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Index">Index</span></span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">cell_totals</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">variance_rule</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></span> <span class="o">=</span> <span class="s2">"marginalise"</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">fixed_variance</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">dtype</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float32">float32</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float64">float64</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="numpy.float32">float32</span></span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">gpu</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">min_signal_to_noise</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">max_amplification</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">verbose</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bonsai_rs._anndata.AnnDataSanity">AnnDataSanity</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Sanity posteriors from an <code>AnnData</code>, over the genes Bonsai would keep.</p>
+<p>The first half of <code>bonsai</code>: genes failing the S5 amplification cap or the
+signal-to-noise floor are never stored. For every gene, run
+<code>bonsai_rs.sanity</code> on the matrix instead. <code>adata</code> is not modified.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>adata</code>
+            </td>
+            <td>
+                  <code><span title="anndata.AnnData">AnnData</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;counts&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>genes</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Index">Index</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell_totals</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>variance_rule</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;marginalise&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fixed_variance</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dtype</code>
+            </td>
+            <td>
+                  <code><span title="type">type</span>[<span title="numpy.float32">float32</span>] | <span title="type">type</span>[<span title="numpy.float64">float64</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="numpy.float32">float32</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gpu</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_signal_to_noise</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_amplification</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>from_sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>verbose</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._anndata.AnnDataSanity">AnnDataSanity</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The posteriors, cells x kept genes, with their names.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>On a missing layer, non-integral counts, or an unknown
+gene.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._bonsai_rs.BonsaiError">BonsaiError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no gene survives, or <code>gpu=True</code> and no GPU can be
+reached.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="bonsai_rs._anndata.bonsai" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">bonsai</span>
+
+
+<a href="#bonsai_rs._anndata.bonsai" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">bonsai</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">adata</span><span class="p">:</span> <span class="n"><span title="anndata.AnnData">AnnData</span></span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"counts"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">genes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Index">Index</span></span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">cell_totals</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">variance_rule</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></span> <span class="o">=</span> <span class="s2">"marginalise"</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">fixed_variance</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">dtype</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float32">float32</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float64">float64</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="numpy.float32">float32</span></span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">gpu</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">start</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.Start">Start</span></span> <span class="o">=</span> <span class="s2">"linkage"</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">search</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.Search">Search</span></span> <span class="o">=</span> <span class="s2">"approximate"</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">min_signal_to_noise</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">max_amplification</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">reroot</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">verbose</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bonsai_rs._anndata.AnnDataBonsai">AnnDataBonsai</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Raw counts in an <code>AnnData</code> to a Bonsai tree over its cells.</p>
+<p><code>bonsai_from_counts</code> on a layer: Sanity, the S5 conversion and the tree
+search, all in Rust. Sanity stores only the genes that would survive
+Bonsai's ingest (the S5 amplification cap and the signal-to-noise floor),
+so no HVG selection is needed and the dense posteriors never exceed kept
+genes x cells. Same tree and loglikelihood as <code>bonsai_from_counts</code> on the
+same counts. <code>adata</code> is not modified.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>adata</code>
+            </td>
+            <td>
+                  <code><span title="anndata.AnnData">AnnData</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Annotated data matrix with raw UMI counts.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where the counts are. <code>None</code> reads <code>X</code>, <code>"raw"</code> reads
+<code>adata.raw.X</code> unless a layer of that name exists.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;counts&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>genes</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Index">Index</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Candidate genes: names, a boolean mask over var, or a boolean
+Series matched to <code>var_names</code> by its index, such as
+<code>adata.var["highly_variable"]</code>. <code>None</code> considers every gene;
+only those passing the filters are used.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell_totals</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Total UMIs per cell. A Series is matched to
+<code>obs_names</code> by its index. <code>None</code> sums each cell over every
+gene of the layer, also when <code>genes</code> is a subset. Pass this if
+the layer itself is a gene subset.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>variance_rule</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;marginalise&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fixed_variance</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dtype</code>
+            </td>
+            <td>
+                  <code><span title="type">type</span>[<span title="numpy.float32">float32</span>] | <span title="type">type</span>[<span title="numpy.float64">float64</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="numpy.float32">float32</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gpu</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>. Only Sanity runs on the GPU. The keep test then sees
+<code>float32</code> posteriors, so a gene sitting on a threshold can go
+the other way from the CPU run.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>start</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.Start">Start</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;linkage&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>search</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.Search">Search</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;approximate&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_signal_to_noise</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_amplification</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>from_sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>reroot</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>verbose</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_from_counts</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._anndata.AnnDataBonsai">AnnDataBonsai</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The tree with cell and gene names attached, and a node table.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>On a missing layer, non-integral counts, or an unknown
+gene.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._bonsai_rs.BonsaiError">BonsaiError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no gene survives, or <code>gpu=True</code> and no GPU can be
+reached.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bs</span><span class="o">.</span><span class="n">anndata</span><span class="o">.</span><span class="n">bonsai</span><span class="p">(</span><span class="n">adata</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">"counts"</span><span class="p">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"is_leaf"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div>
+
+
+    </div>
+
 </div><h2 id="scdblfinder">scDblFinder<a class="headerlink" href="#scdblfinder" title="Permanent link">&para;</a></h2>
 <p><code>scbix.tl.scdblfinder</code> is available in the base install and reads raw counts from
 <code>adata.layers["counts"]</code> by default. Use <code>layer=None</code> for <code>adata.X</code>, a layer name
 for another layer. With AnnData 0.13 or later, pass <code>A.X</code> or
-<code>A.layers["counts"]</code> from <code>anndata.acc</code> through the same argument. Native CSR and CSC accept float32, float64, int32, int64, uint16,
-and uint32 counts. Sparse indices and offsets can each be int32 or int64.
-Counts must be finite, nonnegative integers that fit in uint32. scbix copies
-the sparse buffers before releasing the GIL, then Bixverse reads the private
-buffers in their original sparse format. Keep the input stable during the call.
-Grouped runs also slice the matrix once per group. Floating-point counts and
-64-bit count or index buffers require a temporary snapshot for checked
-conversion. Noncanonical input uses uint64 counts to sum duplicates without
-integer overflow.</p>
+<code>A.layers["counts"]</code> from <code>anndata.acc</code> through the same argument. Counts can
+be dense, CSR or CSC, in any integer or float dtype, as long as every value is
+a finite, non-negative integer that fits in uint32. Bixverse reads the matrix
+in its own layout, borrowing the buffers: canonical uint32 CSR or CSC is not
+copied, anything else is cast once. Don't mutate the input during the call.
+Grouped runs slice the matrix once per group.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">scbix</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">scbix.tl</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScdblfinderParams</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -1603,9 +2926,9 @@ Parameters and run metadata go to <code>adata.uns["scDblFinder"]</code>. With
 <code>adata.obsm["scDblFinder_features"]</code>. <code>copy=True</code> returns a modified copy;
 otherwise the function mutates <code>adata</code> and returns <code>None</code>.</p>
 <p>Set algorithm options through <code>ScdblfinderParams</code>. It uses Bixverse defaults
-and takes a <code>KnnParams</code> object through <code>knn</code>. The scDblFinder default is
-<code>KnnParams(k=0)</code> for automatic neighbor selection. An explicitly constructed
-<code>KnnParams()</code> defaults to 15 neighbors. When <code>fast_cluster=True</code> and
+and takes a <code>KnnParams</code> object through <code>knn</code>. <code>KnnParams(k=None)</code>, the
+default, keeps scDblFinder's automatic neighbour count, also when you only
+change the search method. When <code>fast_cluster=True</code> and
 <code>n_centroids=None</code>, scbix resolves the centroid count to
 <code>int(sqrt(n_cells) * 4)</code>.</p>
 <p>Set <code>group_by</code> to a column in <code>adata.obs</code> to score each sample or capture
@@ -1615,20 +2938,23 @@ prefixed with the group name, and <code>uns</code> stores per-group thresholds, 
 selected genes, and resolved parameters.</p>
 <h2 id="seacells">SEACells<a class="headerlink" href="#seacells" title="Permanent link">&para;</a></h2>
 <p>SEACells uses the selected dense embedding in <code>adata.obsm</code>. Expression data
-is unnecessary, including when <code>adata.X</code> is <code>None</code>. The binding takes a
-private float32 snapshot before releasing the GIL.</p>
+is unnecessary, including when <code>adata.X</code> is <code>None</code>. A C-contiguous float32
+embedding is borrowed, anything else is cast once. Don't mutate it during the
+call.</p>
 <p>By default, the call returns <code>None</code> and writes categorical assignments to
 <code>adata.obs["seacells"]</code> and fit metadata to <code>adata.uns["seacells"]</code>.
 Each entry in <code>labels</code> corresponds to the observation name at the same
 position in <code>archetype_obs_names</code>. The RSS history includes the initial
 objective, and iteration-limited fits retain their assignments with
 <code>converged=False</code> if they did not meet the tolerance.</p>
-<p>Pass <code>SeacellsParams(n_sea_cells=500)</code> to set the target. Its shared
-<code>KnnParams</code> defaults to 15 neighbours. <code>use_rep</code> accepts a string or, on
+<p>Pass <code>SeacellsParams(n_sea_cells=500)</code> to set the target. The other fields
+mirror <code>bixverse.params.SeacellsParams</code>, and all of them land in
+<code>uns[key_added]["params"]</code>. <code>KnnParams(k=None)</code>, the default, means 25
+neighbours. <code>use_rep</code> accepts a string or, on
 AnnData 0.13 or later, an <code>A.obsm[...]</code> accessor. Use <code>key_added</code> to store
 another fit or rerun to replace the existing output. Use <code>copy=True</code> to
 annotate a copy, including when the input is a view.</p>
-<p>Bixverse's greedy initialization can fail for some embeddings and metacell
+<p>Bixverse's greedy initialisation can fail for some embeddings and metacell
 targets. A failed fit raises PyO3's <code>PanicException</code> and writes no outputs. A smaller
 target may succeed.</p>
 
@@ -1646,8 +2972,9 @@ target may succeed.</p>
     <div class="doc doc-contents first">
 
         <p>Tools, scanpy style: <code>fn(adata, *, ..., key_added=..., copy=False)</code>.</p>
-<p><code>umap</code> and <code>tsne</code> are the <code>manifolds_rs</code> functions themselves, imported on
-first access so the <code>manifolds</code> extra stays optional.</p>
+<p><code>umap</code> and <code>tsne</code> (manifolds-rs), <code>nebula</code> (edge-rs), <code>sanity</code> and <code>bonsai</code>
+(bonsai-rs) are the sibling wheels' own AnnData functions, imported on first
+access so their extras stay optional.</p>
 
 
 
@@ -1683,7 +3010,7 @@ first access so the <code>manifolds</code> extra stays optional.</p>
 <a href="#scbix.tl.KnnParams" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">KnnParams</span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">k</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">15</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">k</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">knn_method</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="s2">"kmknn"</span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="s2">"hnsw"</span><span class="p">,</span>
@@ -1710,7 +3037,166 @@ first access so the <code>manifolds</code> extra stays optional.</p>
 
 
 
-        <p>Nearest-neighbour settings. scDblFinder uses k=0 for automatic selection.</p>
+        <p>Nearest-neighbour settings, shared by scDblFinder and SEACells.</p>
+<p>Field names and defaults match the kNN fields of the bixverse params.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.k">k</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of neighbours. <code>None</code> takes the method's default: automatic
+(<code>0</code>) for scDblFinder, 25 for SEACells.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.knn_method">knn_method</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;kmknn&#39;, &#39;hnsw&#39;, &#39;annoy&#39;, &#39;nndescent&#39;, &#39;ivf&#39;, &#39;exhaustive&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Nearest-neighbour search.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.ann_dist">ann_dist</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;euclidean&#39;, &#39;cosine&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Distance metric.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.n_trees">n_trees</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Annoy: number of trees.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.search_budget">search_budget</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Annoy: search budget per tree. <code>None</code> is <code>n_trees * k * 20</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.delta">delta</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>NN-Descent: early termination criterion.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.diversify_prob">diversify_prob</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>NN-Descent: diversification probability.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.ef_budget">ef_budget</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>NN-Descent: query budget.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.m">m</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>HNSW: connections per layer.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.ef_construction">ef_construction</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>HNSW: candidate list size during construction.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.ef_search">ef_search</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>HNSW: candidate list size at query time.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.n_list">n_list</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>IVF and kmknn: number of lists. <code>None</code> is <code>sqrt(n)</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.KnnParams.n_probe">n_probe</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>IVF: number of lists to probe. <code>None</code> is <code>sqrt(n_list)</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
 
@@ -1788,12 +3274,12 @@ first access so the <code>manifolds</code> extra stays optional.</p>
 
   
       dataclass
-   (scbix.tl._doublets.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span> <span class="o">=</span> <span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            KnnParams
+   (scbix.tl._params.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span> <span class="o">=</span> <span class="n"><a class="autorefs autorefs-internal" title="            KnnParams
 
 
   
       dataclass
-   (scbix.tl._doublets.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span><span class="p">(</span><span class="n"><span title="scbix.tl._doublets.KnnParams(k)">k</span></span><span class="o">=</span><span class="mi">0</span><span class="p">))(),</span>
+   (scbix.tl._params.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span><span class="p">(),</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">km_type</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="s2">"emeans"</span><span class="p">,</span> <span class="s2">"standard"</span><span class="p">,</span> <span class="s2">"minibatch"</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="p">]</span> <span class="o">=</span> <span class="s2">"emeans"</span><span class="p">,</span>
@@ -1810,7 +3296,7 @@ first access so the <code>manifolds</code> extra stays optional.</p>
 
         <p>scDblFinder parameters with Bixverse Python defaults.</p>
 <p>Defaults match <code>bixverse.params.ScdblfinderParams</code>. Configure neighbours
-through <code>knn</code>.</p>
+through <code>knn</code>; its <code>k=None</code> keeps scDblFinder's automatic choice.</p>
 
 
 
@@ -1841,7 +3327,7 @@ through <code>knn</code>.</p>
 
 
 <a href="#scbix.tl.ScdblfinderParams.to_rust" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">to_rust</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">n_cells</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="object">object</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">to_rust</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">n_cells</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -1877,26 +3363,179 @@ through <code>knn</code>.</p>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SeacellsParams</span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">n_sea_cells</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">knn</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            KnnParams
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">max_fw_iters</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">convergence_epsilon</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">max_iter</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">min_iter</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">greedy_threshold</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">20000</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">graph_building</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"union"</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">pruning</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">pruning_threshold</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">1e-07</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">n_landmarks</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">knn</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            KnnParams
 
 
   
       dataclass
-   (scbix.tl._doublets.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span> <span class="o">=</span> <span class="n"><a class="autorefs autorefs-internal" title="            KnnParams
+   (scbix.tl._params.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span> <span class="o">=</span> <span class="n"><a class="autorefs autorefs-internal" title="            KnnParams
 
 
   
       dataclass
-   (scbix.tl._doublets.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span><span class="p">(),</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">max_iter</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span>
+   (scbix.tl._params.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></span><span class="p">(),</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
 
 
-        <p>SEACells fit settings, with the upstream CPU defaults.</p>
+        <p>SEACells parameters with bixverse defaults.</p>
+<p>Defaults match <code>bixverse.params.SeacellsParams</code>. Configure neighbours
+through <code>knn</code>; its <code>k=None</code> means 25 neighbours.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.n_sea_cells">n_sea_cells</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of metacells to fit.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.max_fw_iters">max_fw_iters</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Frank-Wolfe iterations per matrix update.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.convergence_epsilon">convergence_epsilon</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stop once the RSS change falls below
+<code>convergence_epsilon * RSS(0)</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.max_iter">max_iter</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Maximum outer iterations.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.min_iter">min_iter</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Minimum outer iterations.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.greedy_threshold">greedy_threshold</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Above this many cells, archetypes start from a random
+selection instead of the greedy search.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.graph_building">graph_building</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>kNN graph symmetrisation.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.pruning">pruning</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Prune tiny weights during the Frank-Wolfe updates.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.pruning_threshold">pruning_threshold</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Weights below this are pruned.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.n_landmarks">n_landmarks</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Use the Nystroem extension with this many landmarks to find
+archetypes. Useful for larger data.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="scbix.tl.SeacellsParams.knn">knn</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            KnnParams
+
+
+  
+      dataclass
+   (scbix.tl._params.KnnParams)" href="#scbix.tl.KnnParams">KnnParams</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Nearest-neighbour settings.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
 
@@ -1927,12 +3566,12 @@ through <code>knn</code>.</p>
 
 
 <a href="#scbix.tl.SeacellsParams.to_rust" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">to_rust</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="object">object</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">to_rust</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Flatten kNN settings for the upstream Rust parameter struct.</p>
+        <p>Return the flat parameter mapping accepted by the Rust engine.</p>
 
 
     </div>
@@ -1978,7 +3617,8 @@ through <code>knn</code>.</p>
     <div class="doc doc-contents ">
 
         <p>Call doublets on an AnnData count matrix using Bixverse scDblFinder.</p>
-<p>Keep the input stable while scbix validates and snapshots the count buffers.</p>
+<p>The count buffers are borrowed, not copied: do not mutate <code>adata</code> during
+the call.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2238,6 +3878,8 @@ features are stored in <code>obsm[f"{key_added}_features"]</code>.</p>
     <div class="doc doc-contents ">
 
         <p>Fit CPU SEACells on an embedding in <code>adata.obsm</code>.</p>
+<p>The embedding is borrowed when it is already C-contiguous float32: do not
+mutate it during the call.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2281,7 +3923,7 @@ features are stored in <code>obsm[f"{key_added}_features"]</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Target group count and fit settings.</p>
+                <p>Target metacell count and fit settings.</p>
               </div>
             </td>
             <td>
@@ -2400,6 +4042,1035 @@ features are stored in <code>obsm[f"{key_added}_features"]</code>.</p>
           </tr>
       </tbody>
     </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="scbix.tl.bonsai" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">bonsai</span>
+
+
+<a href="#scbix.tl.bonsai" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">bonsai</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">adata</span><span class="p">:</span> <span class="n"><span title="anndata.AnnData">AnnData</span></span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"counts"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">genes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Index">Index</span></span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">cell_totals</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">variance_rule</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></span> <span class="o">=</span> <span class="s2">"marginalise"</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">fixed_variance</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">dtype</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float32">float32</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float64">float64</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="numpy.float32">float32</span></span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">gpu</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">start</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.Start">Start</span></span> <span class="o">=</span> <span class="s2">"linkage"</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">search</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.Search">Search</span></span> <span class="o">=</span> <span class="s2">"approximate"</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">min_signal_to_noise</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">max_amplification</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">reroot</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">verbose</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bonsai_rs._anndata.AnnDataBonsai">AnnDataBonsai</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Raw counts in an <code>AnnData</code> to a Bonsai tree over its cells.</p>
+<p><code>bonsai_from_counts</code> on a layer: Sanity, the S5 conversion and the tree
+search, all in Rust. Sanity stores only the genes that would survive
+Bonsai's ingest (the S5 amplification cap and the signal-to-noise floor),
+so no HVG selection is needed and the dense posteriors never exceed kept
+genes x cells. Same tree and loglikelihood as <code>bonsai_from_counts</code> on the
+same counts. <code>adata</code> is not modified.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>adata</code>
+            </td>
+            <td>
+                  <code><span title="anndata.AnnData">AnnData</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Annotated data matrix with raw UMI counts.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where the counts are. <code>None</code> reads <code>X</code>, <code>"raw"</code> reads
+<code>adata.raw.X</code> unless a layer of that name exists.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;counts&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>genes</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Index">Index</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Candidate genes: names, a boolean mask over var, or a boolean
+Series matched to <code>var_names</code> by its index, such as
+<code>adata.var["highly_variable"]</code>. <code>None</code> considers every gene;
+only those passing the filters are used.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell_totals</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Total UMIs per cell. A Series is matched to
+<code>obs_names</code> by its index. <code>None</code> sums each cell over every
+gene of the layer, also when <code>genes</code> is a subset. Pass this if
+the layer itself is a gene subset.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>variance_rule</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;marginalise&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fixed_variance</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dtype</code>
+            </td>
+            <td>
+                  <code><span title="type">type</span>[<span title="numpy.float32">float32</span>] | <span title="type">type</span>[<span title="numpy.float64">float64</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="numpy.float32">float32</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gpu</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>sanity</code>. Only Sanity runs on the GPU. The keep test then sees
+<code>float32</code> posteriors, so a gene sitting on a threshold can go
+the other way from the CPU run.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>start</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.Start">Start</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;linkage&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>search</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.Search">Search</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;approximate&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_signal_to_noise</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_amplification</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>from_sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>reroot</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>verbose</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_from_counts</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._anndata.AnnDataBonsai">AnnDataBonsai</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The tree with cell and gene names attached, and a node table.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>On a missing layer, non-integral counts, or an unknown
+gene.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._bonsai_rs.BonsaiError">BonsaiError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no gene survives, or <code>gpu=True</code> and no GPU can be
+reached.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bs</span><span class="o">.</span><span class="n">anndata</span><span class="o">.</span><span class="n">bonsai</span><span class="p">(</span><span class="n">adata</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">"counts"</span><span class="p">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"is_leaf"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="scbix.tl.sanity" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">sanity</span>
+
+
+<a href="#scbix.tl.sanity" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">sanity</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">adata</span><span class="p">:</span> <span class="n"><span title="anndata.AnnData">AnnData</span></span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"counts"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">genes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Index">Index</span></span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">cell_totals</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">variance_rule</span><span class="p">:</span> <span class="n"><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></span> <span class="o">=</span> <span class="s2">"marginalise"</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">fixed_variance</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">dtype</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float32">float32</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="numpy.float64">float64</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="numpy.float32">float32</span></span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">gpu</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">min_signal_to_noise</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">max_amplification</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">verbose</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bonsai_rs._anndata.AnnDataSanity">AnnDataSanity</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Sanity posteriors from an <code>AnnData</code>, over the genes Bonsai would keep.</p>
+<p>The first half of <code>bonsai</code>: genes failing the S5 amplification cap or the
+signal-to-noise floor are never stored. For every gene, run
+<code>bonsai_rs.sanity</code> on the matrix instead. <code>adata</code> is not modified.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>adata</code>
+            </td>
+            <td>
+                  <code><span title="anndata.AnnData">AnnData</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;counts&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>genes</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Index">Index</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell_totals</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>variance_rule</code>
+            </td>
+            <td>
+                  <code><span title="bonsai_rs.core.VarianceRule">VarianceRule</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;marginalise&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fixed_variance</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dtype</code>
+            </td>
+            <td>
+                  <code><span title="type">type</span>[<span title="numpy.float32">float32</span>] | <span title="type">type</span>[<span title="numpy.float64">float64</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="numpy.float32">float32</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gpu</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_signal_to_noise</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.bonsai</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_amplification</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>from_sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>verbose</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>bonsai_rs.sanity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._anndata.AnnDataSanity">AnnDataSanity</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The posteriors, cells x kept genes, with their names.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>On a missing layer, non-integral counts, or an unknown
+gene.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bonsai_rs._bonsai_rs.BonsaiError">BonsaiError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no gene survives, or <code>gpu=True</code> and no GPU can be
+reached.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="scbix.tl.nebula" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">nebula</span>
+
+
+<a href="#scbix.tl.nebula" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">nebula</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">adata</span><span class="p">:</span> <span class="n"><span title="anndata.AnnData">AnnData</span></span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">subject_key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">design</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.DataFrame">DataFrame</span></span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"counts"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">genes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Index">Index</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">mask_obs</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">offset</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="o">|</span> <span class="n"><span title="pandas.Series">Series</span></span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="o">|</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="float">float</span></span><span class="p">]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">method</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s2">"ln"</span><span class="p">,</span> <span class="s2">"hl"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"ln"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">cpc</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.005</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">mincp</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">min_subjects</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">shrink_dispersion</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">gene_block_size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">device</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"gpu"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="edge_rs._anndata.NebulaFit">NebulaFit</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>NEBULA's negative binomial gamma mixed model, per gene.</p>
+<p>The variance splits into a subject-level random effect and a cell-level
+overdispersion, so donors are modelled rather than pseudoreplicated. A fit
+takes milliseconds to seconds per gene, so pass the HVGs or a candidate set
+as <code>genes</code> rather than all of them. Cells need not be sorted by subject.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>adata</code>
+            </td>
+            <td>
+                  <code><span title="anndata.AnnData">AnnData</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Annotated data matrix with raw counts.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>subject_key</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>obs column with the subject (donor), the random effect.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>design</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.DataFrame">DataFrame</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A Formulaic formula over obs, e.g.
+<code>"~ condition * age"</code>, or a precomputed design with one row per
+obs. A DataFrame is matched to <code>obs_names</code> by its index and its
+columns name the coefficients; an array goes by position and its
+coefficients by number. Formulaic treatment codes against the
+first level (category order, else sorted) and names the columns
+<code>condition[T.treated]</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where the counts are. <code>None</code> reads <code>X</code>, <code>"raw"</code> reads
+<code>adata.raw.X</code> unless a layer of that name exists.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;counts&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>genes</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Index">Index</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Gene names or a boolean mask over var. <code>None</code> fits every gene.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask_obs</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fit only these cells, e.g. one cell type, without
+subsetting the AnnData. A boolean array over obs, a boolean Series
+matched to <code>obs_names</code> by its index, or the name of a boolean obs
+column. <code>None</code> fits every cell. The default offset is still each
+cell's library size over every gene.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>offset</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span> | <span title="pandas.Series">Series</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="float">float</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Strictly positive scaling per cell, one per obs. A Series is
+matched to <code>obs_names</code> by its index, anything else by position.
+<code>None</code> uses the library size over every gene of the layer.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>method</code>
+            </td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;ln&#39;, &#39;hl&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"ln"</code> for NEBULA-LN, <code>"hl"</code> for NEBULA-HL. LN falls back
+to HL below 30 cells per subject, as in R.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;ln&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cpc</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Drop a gene whose mean count per cell is at most this.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.005</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mincp</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Drop a gene expressed in fewer cells than this.</p>
+              </div>
+            </td>
+            <td>
+                  <code>5</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_subjects</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Drop a gene fewer subjects than this express. <code>0</code> is off.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>shrink_dispersion</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Also shrink the cell-level overdispersions towards
+an empirical Bayes prior. Does not change the test.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gene_block_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Genes transposed and fitted at a time. Bounds the
+memory on top of the counts.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1000</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;cpu&#39;, &#39;gpu&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"gpu"</code> runs the penalised fits on the wgpu device (Metal,
+Vulkan or DX12) in <code>float32</code>, so results land close to the CPU
+path but not on it. A design of categoricals only runs the CPU
+path anyway, which is faster there. Check
+<code>edge_rs.gpu_available()</code> first.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;cpu&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="edge_rs._anndata.NebulaFit">NebulaFit</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The <code>NebulaFit</code> over the genes that passed the expression filter, in</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="edge_rs._anndata.NebulaFit">NebulaFit</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>input order. Its <code>test</code> runs the Wald test.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>On a missing layer or column, non-integral counts, a
+two-sided formula, a design of the wrong shape or not of full
+rank, a bad offset, or no gene passing the filter.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>device="gpu"</code> and no usable GPU.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="references" open>
+  <summary>References</summary>
+  <p>He et al., Communications Biology 4, 629, 2021.</p>
+</details>
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">edge_rs</span><span class="o">.</span><span class="n">nebula</span><span class="p">(</span><span class="n">adata</span><span class="p">,</span> <span class="s2">"donor"</span><span class="p">,</span> <span class="s2">"~ condition + age"</span><span class="p">,</span> <span class="n">genes</span><span class="o">=</span><span class="n">hvgs</span><span class="p">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">test</span><span class="p">(</span><span class="n">coef</span><span class="o">=</span><span class="s2">"condition[T.treated]"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"p_value"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">test</span><span class="p">(</span><span class="n">coef</span><span class="o">=</span><span class="s2">"age"</span><span class="p">)</span>
+</code></pre></div>
 
 
     </div>

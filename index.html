@@ -504,6 +504,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="vignettes/doublets_metacells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Doublets and metacells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://gregorlueg.github.io/edge-rs/vignettes/nebula_anndata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA on AnnData (edge-rs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://gregorlueg.github.io/bonsai-rs/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sanity and Bonsai (bonsai-rs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://gregorlueg.github.io/manifolds-rs/vignettes/umap_pacmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UMAP, PaCMAP and t-SNE (manifolds-rs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -706,25 +818,25 @@ results back to h5ad.</p>
 <td>shipped</td>
 </tr>
 <tr>
-<td><code>tl.nebula</code></td>
-<td>edge-rs</td>
+<td><a href="api/tl/#nebula"><code>tl.nebula</code></a></td>
+<td><a href="https://gregorlueg.github.io/edge-rs/">edge-rs</a></td>
 <td><code>nebula</code></td>
-<td>planned</td>
+<td>shipped</td>
 </tr>
 <tr>
-<td><code>tl.sanity</code>, <code>tl.bonsai</code></td>
-<td>bonsai-rs</td>
+<td><a href="api/tl/#sanity-and-bonsai"><code>tl.sanity</code>, <code>tl.bonsai</code></a></td>
+<td><a href="https://gregorlueg.github.io/bonsai-rs/">bonsai-rs</a></td>
 <td><code>bonsai</code></td>
-<td>planned</td>
+<td>shipped</td>
 </tr>
 <tr>
-<td><a href="api/tl/"><code>tl.scdblfinder</code></a></td>
+<td><a href="api/tl/#scdblfinder"><code>tl.scdblfinder</code></a></td>
 <td>bixverse</td>
 <td>none</td>
 <td>shipped</td>
 </tr>
 <tr>
-<td><a href="api/tl/"><code>tl.seacells</code></a></td>
+<td><a href="api/tl/#seacells"><code>tl.seacells</code></a></td>
 <td>bixverse</td>
 <td>none</td>
 <td>shipped</td>
@@ -734,10 +846,15 @@ results back to h5ad.</p>
 <p>The re-exported functions are the sibling package's own: same signature, same
 docstring, maintained there.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>scbix<span class="w">                </span><span class="c1"># scDblFinder</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s1">'scbix[all]'</span><span class="w">          </span><span class="c1"># include UMAP and t-SNE</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>scbix<span class="w">                 </span><span class="c1"># scDblFinder and SEACells</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s1">'scbix[manifolds]'</span><span class="w">    </span><span class="c1"># UMAP and t-SNE</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s1">'scbix[nebula]'</span><span class="w">       </span><span class="c1"># NEBULA, Python 3.11 or later</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s1">'scbix[bonsai]'</span><span class="w">       </span><span class="c1"># Sanity and Bonsai</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s1">'scbix[all]'</span><span class="w">          </span><span class="c1"># everything</span>
 </code></pre></div>
-<p>Without the <code>manifolds</code> extra, <code>sb.tl.umap</code> raises an <code>ImportError</code> naming it.</p>
+<p>Call a function without its extra and you get an <code>ImportError</code> naming it.
+edge-rs needs Python 3.11, so on 3.10 the <code>nebula</code> extra installs nothing and
+<code>sb.tl.nebula</code> says why.</p>
 <h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">scanpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sc</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">scbix</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sb</span>
@@ -746,7 +863,12 @@ docstring, maintained there.</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">sb</span><span class="o">.</span><span class="n">tl</span><span class="o">.</span><span class="n">umap</span><span class="p">(</span><span class="n">adata</span><span class="p">)</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">sc</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">umap</span><span class="p">(</span><span class="n">adata</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"louvain"</span><span class="p">)</span>
 </code></pre></div>
-<p>More in the <a href="vignettes/embeddings/">embeddings vignette</a>.</p>
+<p>More in the <a href="vignettes/embeddings/">embeddings</a> and
+<a href="vignettes/doublets_metacells/">doublets and metacells</a> vignettes. The
+re-exported tools have theirs upstream:
+<a href="https://gregorlueg.github.io/edge-rs/vignettes/nebula_anndata/">NEBULA</a>,
+<a href="https://gregorlueg.github.io/bonsai-rs/guide/">Sanity and Bonsai</a> and
+<a href="https://gregorlueg.github.io/manifolds-rs/vignettes/umap_pacmap/">manifolds-rs</a>.</p>
 
 
 
