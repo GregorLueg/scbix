@@ -10,13 +10,17 @@ from typing import Any, Literal
 
 import numpy as np
 from anndata import AnnData
-from beartype import BeartypeConf, beartype
+from beartype import beartype
 
 from .. import _scbix
-from .._validate import LayerRef, _counts, _layer_key
+from .._validate import CountMatrix, LayerRef, _counts, _layer_key
+from ._params import CONF, KnnParams, check_ranges
 
-_CONF = BeartypeConf(is_pep484_tower=True)
+###########
+# Globals #
+###########
 
+# name -> (low, high, low_open, high_open); `None` values are skipped.
 _DOUBLET_RANGES = {
     "n_genes": (1, None, False, True),
     "doublet_ratio": (0, None, True, True),
@@ -40,67 +44,13 @@ _DOUBLET_RANGES = {
 }
 
 
-_KNN_RANGES = {
-    "k": (0, None, False, True),
-    "n_trees": (1, None, False, True),
-    "search_budget": (1, None, False, True),
-    "delta": (0, 1, False, False),
-    "diversify_prob": (0, 1, False, False),
-    "ef_budget": (1, None, False, True),
-    "m": (1, None, False, True),
-    "ef_construction": (1, None, False, True),
-    "ef_search": (1, None, False, True),
-    "n_list": (1, None, False, True),
-    "n_probe": (1, None, False, True),
-}
-
-
-def _check_ranges(
-    params: object, ranges: Mapping[str, tuple[int, int | None, bool, bool]]
-) -> None:
-    """Check the numeric ranges of a parameter record."""
-    for name, (low, high, low_open, high_open) in ranges.items():
-        value = getattr(params, name)
-        if value is None:
-            continue
-        low_ok = value > low if low_open else value >= low
-        high_ok = high is None or (value < high if high_open else value <= high)
-        if not (math.isfinite(value) and low_ok and high_ok):
-            raise ValueError(f"{name}={value} is outside its allowed range")
-
-
-@beartype(conf=_CONF)
-@dataclass(frozen=True, kw_only=True, slots=True)
-class KnnParams:
-    """Nearest-neighbour settings. scDblFinder uses k=0 for automatic selection."""
-
-    k: int = 15
-    knn_method: Literal["kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"] = (
-        "kmknn"
-    )
-    ann_dist: Literal["euclidean", "cosine"] = "euclidean"
-    n_trees: int = 50
-    search_budget: int | None = None
-    delta: float = 0.001
-    diversify_prob: float = 0.0
-    ef_budget: int | None = None
-    m: int = 16
-    ef_construction: int = 200
-    ef_search: int = 100
-    n_list: int | None = None
-    n_probe: int | None = None
-
-    def __post_init__(self) -> None:
-        _check_ranges(self, _KNN_RANGES)
-
-
-@beartype(conf=_CONF)
+@beartype(conf=CONF)
 @dataclass(frozen=True, kw_only=True, slots=True)
 class ScdblfinderParams:
     """scDblFinder parameters with Bixverse Python defaults.
 
     Defaults match ``bixverse.params.ScdblfinderParams``. Configure neighbours
-    through ``knn``.
+    through ``knn``; its ``k=None`` keeps scDblFinder's automatic choice.
     """
 
     n_genes: int = 1352
@@ -128,7 +78,7 @@ class ScdblfinderParams:
     target_size: float = 1_000_000.0
     no_pcs: int = 30
     svd_solver: Literal["randomised", "auto", "covariance", "exact"] = "randomised"
-    knn: KnnParams = field(default_factory=lambda: KnnParams(k=0))
+    knn: KnnParams = field(default_factory=KnnParams)
     km_type: Literal["emeans", "standard", "minibatch"] = "emeans"
     e_means_epochs: float | None = None
     n_centroids: int | None = None
@@ -136,15 +86,15 @@ class ScdblfinderParams:
     batch_size: int = 4098
 
     def __post_init__(self) -> None:
-        _check_ranges(self, _DOUBLET_RANGES)
+        check_ranges(self, _DOUBLET_RANGES)
 
     def to_rust(self, *, n_cells: int | None = None) -> dict[str, object]:
         """Return the flat parameter mapping accepted by the Rust engine."""
         params = asdict(self)
         params.update(params.pop("knn"))
+        if params["k"] is None:
+            params["k"] = 0
         if self.fast_cluster and self.n_centroids is None and n_cells is not None:
-            if isinstance(n_cells, bool) or not isinstance(n_cells, int) or n_cells < 1:
-                raise ValueError("n_cells must be a positive integer")
             params["n_centroids"] = int(math.sqrt(n_cells) * 4.0)
         return params
 
@@ -171,15 +121,6 @@ def _write_result(
     grouped: dict[str, Any] | None = None,
 ) -> None:
     """Write cell-aligned Bixverse results into AnnData."""
-    n_obs = adata.n_obs
-    columns = {
-        f"{key_added}{suffix}": np.asarray(result[name])
-        for name, suffix in _OBS_FIELDS.items()
-    }
-    for column, values in columns.items():
-        if values.shape != (n_obs,):
-            raise ValueError(f"{column!r} must contain one value per cell")
-
     summary = grouped
     if summary is None:
         summary = {
@@ -192,14 +133,12 @@ def _write_result(
     if return_features:
         feature_names = list(result["feature_names"])
         feature_mat = np.asarray(result["feature_mat"])
-        if feature_mat.shape != (n_obs, len(feature_names)):
-            raise ValueError("feature_mat shape does not match cells and feature_names")
 
-    for column, values in columns.items():
-        adata.obs[column] = values
+    for name, suffix in _OBS_FIELDS.items():
+        adata.obs[f"{key_added}{suffix}"] = np.asarray(result[name])
     feature_key = f"{key_added}_features"
     adata.uns[key_added] = {
-        "params": params.to_rust(n_cells=n_obs),
+        "params": params.to_rust(n_cells=adata.n_obs),
         "layer": layer,
         "seed": seed,
         "return_features": return_features,
@@ -227,7 +166,8 @@ def scdblfinder(
 ) -> AnnData | None:
     """Call doublets on an AnnData count matrix using Bixverse scDblFinder.
 
-    Keep the input stable while scbix validates and snapshots the count buffers.
+    The count buffers are borrowed, not copied: do not mutate ``adata`` during
+    the call.
 
     Args:
         adata: In-memory AnnData with raw integer counts.
@@ -256,7 +196,7 @@ def scdblfinder(
     """
     if not key_added:
         raise ValueError("key_added must be a non-empty string")
-    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+    if seed < 0:
         raise ValueError("seed must be a non-negative integer")
     if not 0 <= verbose <= 2:
         raise ValueError("verbose must be False/0, True/1, or 2")
@@ -266,11 +206,14 @@ def scdblfinder(
     matrix, genes = _counts(adata, layer)
     groups = _group_rows(adata, group_by) if group_by is not None else None
 
-    def run(counts, level):
-        n_cells = counts.shape[0]
+    def run(counts: CountMatrix, level: int) -> dict[str, Any]:
         return _scbix.scdblfinder(
-            counts,
-            params.to_rust(n_cells=n_cells),
+            counts.data,
+            counts.indices.astype(np.int32, copy=False),
+            counts.indptr.astype(np.int64, copy=False),
+            counts.shape,
+            counts.format == "csr",
+            params.to_rust(n_cells=counts.shape[0]),
             return_features,
             seed,
             level,
@@ -344,8 +287,6 @@ def _combine_groups(
         values = np.empty(n_obs, dtype=object if clusters else first[key].dtype)
         for group, rows in groups.items():
             vector = np.asarray(results[group][key])
-            if vector.shape != rows.shape:
-                raise ValueError(f"Group {group!r} has invalid {key} length")
             values[rows] = (
                 [f"{group}_{label}" for label in vector] if clusters else vector
             )
@@ -362,15 +303,6 @@ def _combine_groups(
         names = first["feature_names"]
         features = np.empty((n_obs, len(names)), dtype=first["feature_mat"].dtype)
         for group, rows in groups.items():
-            result = results[group]
-            matrix = np.asarray(result["feature_mat"])
-            if result["feature_names"] != names or matrix.shape != (
-                len(rows),
-                len(names),
-            ):
-                raise ValueError(
-                    f"Group {group!r} has incompatible classifier features"
-                )
-            features[rows] = matrix
+            features[rows] = results[group]["feature_mat"]
         combined.update(feature_names=names, feature_mat=features)
     return combined, metadata

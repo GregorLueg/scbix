@@ -44,15 +44,12 @@ carrying cell and gene names.
 `scbix.tl.scdblfinder` is available in the base install and reads raw counts from
 `adata.layers["counts"]` by default. Use `layer=None` for `adata.X`, a layer name
 for another layer. With AnnData 0.13 or later, pass `A.X` or
-`A.layers["counts"]` from `anndata.acc` through the same argument. Native CSR and CSC accept float32, float64, int32, int64, uint16,
-and uint32 counts. Sparse indices and offsets can each be int32 or int64.
-Counts must be finite, nonnegative integers that fit in uint32. scbix copies
-the sparse buffers before releasing the GIL, then Bixverse reads the private
-buffers in their original sparse format. Keep the input stable during the call.
-Grouped runs also slice the matrix once per group. Floating-point counts and
-64-bit count or index buffers require a temporary snapshot for checked
-conversion. Noncanonical input uses uint64 counts to sum duplicates without
-integer overflow.
+`A.layers["counts"]` from `anndata.acc` through the same argument. Counts can
+be dense, CSR or CSC, in any integer or float dtype, as long as every value is
+a finite, non-negative integer that fits in uint32. Bixverse reads the matrix
+in its own layout, borrowing the buffers: canonical uint32 CSR or CSC is not
+copied, anything else is cast once. Don't mutate the input during the call.
+Grouped runs slice the matrix once per group.
 
 ```python
 import scbix
@@ -79,9 +76,9 @@ Parameters and run metadata go to `adata.uns["scDblFinder"]`. With
 otherwise the function mutates `adata` and returns `None`.
 
 Set algorithm options through `ScdblfinderParams`. It uses Bixverse defaults
-and takes a `KnnParams` object through `knn`. The scDblFinder default is
-`KnnParams(k=0)` for automatic neighbor selection. An explicitly constructed
-`KnnParams()` defaults to 15 neighbors. When `fast_cluster=True` and
+and takes a `KnnParams` object through `knn`. `KnnParams(k=None)`, the
+default, keeps scDblFinder's automatic neighbour count, also when you only
+change the search method. When `fast_cluster=True` and
 `n_centroids=None`, scbix resolves the centroid count to
 `int(sqrt(n_cells) * 4)`.
 
@@ -94,8 +91,9 @@ selected genes, and resolved parameters.
 ## SEACells
 
 SEACells uses the selected dense embedding in `adata.obsm`. Expression data
-is unnecessary, including when `adata.X` is `None`. The binding takes a
-private float32 snapshot before releasing the GIL.
+is unnecessary, including when `adata.X` is `None`. A C-contiguous float32
+embedding is borrowed, anything else is cast once. Don't mutate it during the
+call.
 
 By default, the call returns `None` and writes categorical assignments to
 `adata.obs["seacells"]` and fit metadata to `adata.uns["seacells"]`.
@@ -104,13 +102,15 @@ position in `archetype_obs_names`. The RSS history includes the initial
 objective, and iteration-limited fits retain their assignments with
 `converged=False` if they did not meet the tolerance.
 
-Pass `SeacellsParams(n_sea_cells=500)` to set the target. Its shared
-`KnnParams` defaults to 15 neighbours. `use_rep` accepts a string or, on
+Pass `SeacellsParams(n_sea_cells=500)` to set the target. The other fields
+mirror `bixverse.params.SeacellsParams`, and all of them land in
+`uns[key_added]["params"]`. `KnnParams(k=None)`, the default, means 25
+neighbours. `use_rep` accepts a string or, on
 AnnData 0.13 or later, an `A.obsm[...]` accessor. Use `key_added` to store
 another fit or rerun to replace the existing output. Use `copy=True` to
 annotate a copy, including when the input is a view.
 
-Bixverse's greedy initialization can fail for some embeddings and metacell
+Bixverse's greedy initialisation can fail for some embeddings and metacell
 targets. A failed fit raises PyO3's `PanicException` and writes no outputs. A smaller
 target may succeed.
 

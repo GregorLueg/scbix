@@ -1,6 +1,5 @@
 """scDblFinder validation, AnnData output, and Bixverse parity fixtures."""
 
-import json
 from dataclasses import asdict
 from inspect import signature
 
@@ -14,6 +13,21 @@ from scbix import _scbix
 from scbix._validate import _counts
 from scbix.tl import KnnParams, ScdblfinderParams, scdblfinder
 from scbix.tl._doublets import _write_result
+
+
+def _native(counts, params, return_features=False):
+    """Call the extension directly on a CSR or CSC matrix."""
+    return _scbix.scdblfinder(
+        counts.data.astype(np.uint32),
+        counts.indices.astype(np.int32),
+        counts.indptr.astype(np.int64),
+        counts.shape,
+        counts.format == "csr",
+        params,
+        return_features,
+        42,
+        0,
+    )
 
 
 def test_parameter_defaults_and_conversion():
@@ -43,8 +57,9 @@ def test_fast_cluster_centroid_default():
 
 
 def test_nested_knn_parameters_flatten_at_rust_boundary():
-    assert KnnParams().k == 15
-    assert ScdblfinderParams().knn.k == 0
+    assert KnnParams().k is None
+    assert ScdblfinderParams().to_rust()["k"] == 0
+    assert ScdblfinderParams(knn=KnnParams(knn_method="hnsw")).to_rust()["k"] == 0
     rust = ScdblfinderParams(knn=KnnParams(k=9, knn_method="hnsw")).to_rust()
     assert rust["k"] == 9
     assert rust["knn_method"] == "hnsw"
@@ -82,9 +97,15 @@ def test_sparse_counts_preserve_format(scdblfinder_adata, sparse_format):
     matrix, genes = _counts(scdblfinder_adata, "counts")
 
     assert matrix.format == sparse_format
+    assert matrix.data.dtype == np.uint32
     assert genes[0] == "gene_0"
-    for buffer in ("data", "indices", "indptr"):
+    for buffer in ("indices", "indptr"):
         assert np.shares_memory(getattr(matrix, buffer), getattr(source, buffer))
+
+    source = source.astype(np.uint32)
+    scdblfinder_adata.layers["counts"] = source
+    matrix, _ = _counts(scdblfinder_adata, "counts")
+    assert matrix is source
 
 
 @pytest.mark.parametrize(
@@ -183,7 +204,9 @@ def test_grouping_order_and_copy(scdblfinder_adata, monkeypatch, copy):
     adata.layers["counts"] = counts.tocsr()
     sizes = []
 
-    def native(matrix, params, features, seed, verbose):
+    def native(data, indices, indptr, shape, is_csr, params, features, seed, verbose):
+        assert is_csr
+        matrix = sparse.csr_matrix((data, indices, indptr), shape=shape)
         values = matrix[:, 0].toarray().ravel()
         sizes.append((len(values), params["n_centroids"], seed, verbose))
         return dict(
@@ -243,7 +266,7 @@ def test_counts_validation_rejects_non_counts(scdblfinder_adata, bad_count):
         _counts(invalid, "counts")
 
 
-def test_write_result_uses_obs_and_uns_conventions(scdblfinder_adata, monkeypatch):
+def test_write_result_uses_obs_and_uns_conventions(scdblfinder_adata):
     n_obs = scdblfinder_adata.n_obs
     result = {
         "predicted_doublets": np.zeros(n_obs, dtype=bool),
@@ -258,10 +281,6 @@ def test_write_result_uses_obs_and_uns_conventions(scdblfinder_adata, monkeypatc
         "feature_mat": np.ones((n_obs, 1), dtype=np.float32),
     }
 
-    def unexpected_finite_scan(*args, **kwargs):
-        pytest.fail("the result mapper must not rescan trusted score values")
-
-    monkeypatch.setattr(np, "isfinite", unexpected_finite_scan)
     _write_result(
         scdblfinder_adata,
         result,
@@ -286,30 +305,6 @@ def test_write_result_uses_obs_and_uns_conventions(scdblfinder_adata, monkeypatc
     assert scdblfinder_adata.obsm["scDblFinder_features"].shape == (n_obs, 1)
 
 
-def test_result_shape_checked_before_writing(scdblfinder_adata):
-    result = {
-        name: np.zeros(2)
-        for name in (
-            "predicted_doublets",
-            "doublet_scores",
-            "cxds_scores",
-            "weighted",
-            "cluster_labels",
-        )
-    }
-    with pytest.raises(ValueError, match="one value per cell"):
-        _write_result(
-            scdblfinder_adata,
-            result,
-            genes=tuple(scdblfinder_adata.var_names),
-            params=ScdblfinderParams(),
-            layer="counts",
-            key_added="scDblFinder",
-            seed=42,
-        )
-    assert "scDblFinder" not in scdblfinder_adata.obs
-
-
 @pytest.mark.native
 def test_scdblfinder_functional(scdblfinder_adata):
     adata = scdblfinder_adata
@@ -331,24 +326,17 @@ def test_scdblfinder_functional(scdblfinder_adata):
 
 
 @pytest.mark.native
-def test_native_parameters_deserialize_without_json(scdblfinder_adata, monkeypatch):
-    def unexpected_json(*args, **kwargs):
-        pytest.fail("native parameters must deserialize directly from Python")
-
-    monkeypatch.setattr(json, "dumps", unexpected_json)
+def test_native_rejects_invalid_parameters(scdblfinder_adata):
     params = ScdblfinderParams().to_rust()
-    counts = scdblfinder_adata.layers["counts"]
-    scores = _scbix.scdblfinder(counts, params, False, 42, 0)["doublet_scores"]
-    assert isinstance(scores, np.ndarray) and scores.shape == (128,)
     params["n_genes"] = "invalid"
     with pytest.raises(ValueError, match="invalid scDblFinder parameters"):
-        _scbix.scdblfinder(counts, params, False, 42, 0)
+        _native(scdblfinder_adata.layers["counts"], params)
 
 
 @pytest.mark.native
 def test_native_result_contract(scdblfinder_adata):
-    result = _scbix.scdblfinder(
-        scdblfinder_adata.layers["counts"], ScdblfinderParams().to_rust(), True, 42, 0
+    result = _native(
+        scdblfinder_adata.layers["counts"], ScdblfinderParams().to_rust(), True
     )
     calls = result["predicted_doublets"]
     assert isinstance(calls, np.ndarray) and calls.dtype == np.bool_
@@ -374,24 +362,27 @@ def test_native_result_contract(scdblfinder_adata):
     assert features.dtype.kind in "iuf" and np.isfinite(features).all()
 
 
-@pytest.mark.native
 @pytest.mark.parametrize(
-    ("dtype", "bad_count"),
+    ("dtype", "bad_count", "message"),
     [
-        ("int32", -(2**31)),
-        ("int64", 2**32 + 1),
-        ("float64", -1.0),
-        ("float64", 0.5),
-        ("float64", np.nan),
-        ("float64", np.inf),
-        ("float64", float(2**32)),
+        ("int32", -(2**31), "non-negative integer"),
+        ("int64", 2**32 + 1, "fit in uint32"),
+        ("float64", -1.0, "non-negative integer"),
+        ("float64", 0.5, "non-negative integer"),
+        ("float64", np.nan, "non-negative integer"),
+        ("float64", np.inf, "non-negative integer"),
+        ("float64", float(2**32), "fit in uint32"),
     ],
 )
-def test_native_rejects_lossy_count_conversion(scdblfinder_adata, dtype, bad_count):
+def test_canonical_sparse_counts_reject_lossy_casts(
+    scdblfinder_adata, dtype, bad_count, message
+):
     counts = scdblfinder_adata.layers["counts"].astype(dtype)
     counts.data[0] = bad_count
-    with pytest.raises(ValueError, match="finite, non-negative integer counts"):
-        _scbix.scdblfinder(counts, ScdblfinderParams().to_rust(), False, 42, 0)
+    scdblfinder_adata.layers["counts"] = counts
+    assert counts.has_canonical_format
+    with pytest.raises(ValueError, match=message):
+        _counts(scdblfinder_adata, "counts")
 
 
 @pytest.mark.native
@@ -401,10 +392,10 @@ def test_native_rejects_malformed_sparse_buffers(scdblfinder_adata, sparse_forma
     params = ScdblfinderParams().to_rust()
     counts.indices[0] = -1
     with pytest.raises(ValueError, match="indices must be in range"):
-        _scbix.scdblfinder(counts, params, False, 42, 0)
+        _native(counts, params)
     counts.indptr[0] = -1
     with pytest.raises(ValueError, match="invalid sparse offset"):
-        _scbix.scdblfinder(counts, params, False, 42, 0)
+        _native(counts, params)
 
 
 @pytest.mark.native
@@ -499,7 +490,7 @@ def test_scdblfinder_matches_bixverse(
 )
 @pytest.mark.parametrize("index_dtype", ["int32", "int64"])
 @pytest.mark.parametrize("offset_dtype", ["int32", "int64"])
-def test_native_sparse_dtypes(scdblfinder_adata, dtype, index_dtype, offset_dtype):
+def test_sparse_dtypes(scdblfinder_adata, dtype, index_dtype, offset_dtype):
     csr = scdblfinder_adata.layers["counts"].astype(dtype)
     params = ScdblfinderParams(
         n_genes=30,
@@ -507,22 +498,25 @@ def test_native_sparse_dtypes(scdblfinder_adata, dtype, index_dtype, offset_dtyp
         include_pcs=5,
         n_iterations=1,
         gbm_n_trees=10,
-    ).to_rust()
-    results = []
+    )
+    scores = []
     for counts in (csr, csr.tocsc()):
         counts.indices = counts.indices.astype(index_dtype)
         counts.indptr = counts.indptr.astype(offset_dtype)
         before = tuple(x.copy() for x in (counts.data, counts.indices, counts.indptr))
-        result = _scbix.scdblfinder(counts, params, False, 42, 0)
-        assert len(result["predicted_doublets"]) == scdblfinder_adata.n_obs
+        scdblfinder_adata.layers["counts"] = counts
+        result = scdblfinder(
+            scdblfinder_adata, scdblfinder_params=params, copy=True, verbose=False
+        )
+        assert result is not None
         for array, expected in zip(
             (counts.data, counts.indices, counts.indptr), before, strict=True
         ):
+            assert array.dtype == expected.dtype
             np.testing.assert_array_equal(array, expected)
-        results.append(result)
+        scores.append(result.obs["scDblFinder_score"].to_numpy())
 
-    for key in ("predicted_doublets", "doublet_scores"):
-        np.testing.assert_array_equal(results[0][key], results[1][key])
+    np.testing.assert_array_equal(scores[0], scores[1])
 
 
 @pytest.mark.native

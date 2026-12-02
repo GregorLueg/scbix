@@ -17,18 +17,31 @@ else:
     RepRef = str | MultiAcc
 
 
+CountMatrix = csr_matrix | csc_matrix | csr_array | csc_array
+
+_INDEX_DTYPES = (np.dtype(np.int32), np.dtype(np.int64))
+
+
 def _layer_key(layer: LayerRef) -> str | None:
     """Normalise an AnnData layer reference to its key."""
     return layer if isinstance(layer, str) or layer is None else layer.k
 
 
-_INDEX_DTYPES = (np.dtype(np.int32), np.dtype(np.int64))
+def _rep_key(use_rep: RepRef) -> str:
+    """Normalise an `obsm` reference to its key, rejecting other accessors."""
+    if isinstance(use_rep, str):
+        return use_rep
+    if use_rep.dim != "obs":
+        raise ValueError("use_rep must be an obsm accessor")
+    return use_rep.k
 
 
-def _counts(
-    adata: AnnData, layer: str | None
-) -> tuple[csr_matrix | csc_matrix | csr_array | csc_array, tuple[str, ...]]:
-    """Resolve AnnData counts to canonical CSR or CSC without changing the input."""
+def _counts(adata: AnnData, layer: str | None) -> tuple[CountMatrix, tuple[str, ...]]:
+    """Resolve AnnData counts to canonical uint32 CSR or CSC.
+
+    The input is never changed. Canonical uint32 input comes back with its
+    buffers shared; anything else is copied once.
+    """
     if adata.isbacked:
         raise ValueError("scDblFinder requires an in-memory AnnData object")
 
@@ -53,10 +66,16 @@ def _counts(
     if isinstance(matrix, np.ndarray):
         _validate_count_values(matrix)
         return sparse.csr_matrix(matrix, dtype=np.uint32), genes
-    if isinstance(
+    if not isinstance(
         matrix,
         (sparse.csr_matrix, sparse.csr_array, sparse.csc_matrix, sparse.csc_array),
     ):
+        entries = sparse.coo_matrix(matrix, copy=False)
+        matrix = sparse.csr_matrix(
+            (_wide_counts(entries.data), (entries.row, entries.col)),
+            shape=entries.shape,
+        )
+    else:
         major, minor = (n_obs, n_vars) if matrix.format == "csr" else (n_vars, n_obs)
         offsets, indices = matrix.indptr, matrix.indices
         # SciPy's sparse kernels assume valid offsets, including when checking order.
@@ -74,20 +93,18 @@ def _counts(
             or (indices.size and (indices.min() < 0 or indices.max() >= minor))
         ):
             raise ValueError("invalid compressed sparse count buffers")
-        if matrix.has_canonical_format:
-            return matrix, genes
         constructor = sparse.csr_matrix if matrix.format == "csr" else sparse.csc_matrix
-        values = _wide_counts(matrix.data)
+        if matrix.has_canonical_format:
+            _validate_count_values(matrix.data)
+            data = matrix.data.astype(np.uint32, copy=False)
+            if data is matrix.data:
+                return matrix, genes
+            return constructor((data, indices, offsets), shape=matrix.shape), genes
         matrix = constructor(
-            (values, indices.copy(), offsets.copy()), shape=matrix.shape
+            (_wide_counts(matrix.data), indices.copy(), offsets.copy()),
+            shape=matrix.shape,
         )
         matrix.sum_duplicates()
-    else:
-        entries = sparse.coo_matrix(matrix, copy=False)
-        matrix = sparse.csr_matrix(
-            (_wide_counts(entries.data), (entries.row, entries.col)),
-            shape=entries.shape,
-        )
 
     if matrix.data.max(initial=0) >= 2**32:
         raise ValueError("scDblFinder counts must fit in uint32")
@@ -95,15 +112,16 @@ def _counts(
     return matrix, genes
 
 
-def _wide_counts(values):
-    # Widen before summing duplicates so even uint32 inputs cannot wrap.
+def _wide_counts(values: np.ndarray) -> np.ndarray:
+    """Check counts and widen them so summing duplicates cannot wrap."""
     if values.size >= 2**32:
         raise ValueError("the count matrix has too many stored entries")
     _validate_count_values(values)
     return values.astype(np.uint64)
 
 
-def _validate_count_values(values) -> None:
+def _validate_count_values(values: np.ndarray) -> None:
+    """Reject anything that does not cast losslessly to uint32."""
     kind = values.dtype.kind
     if kind not in "iuf":
         raise TypeError("the selected count matrix must contain real numeric values")
