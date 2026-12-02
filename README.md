@@ -1,6 +1,5 @@
 [![Tests](https://github.com/GregorLueg/scbix/actions/workflows/python-test.yml/badge.svg)](https://github.com/GregorLueg/scbix/actions/workflows/python-test.yml)
 [![PyPI](https://img.shields.io/pypi/v/scbix.svg)](https://pypi.org/project/scbix/)
-[![Python](https://img.shields.io/pypi/pyversions/scbix.svg)](https://pypi.org/project/scbix/)
 [![Docs](https://github.com/GregorLueg/scbix/actions/workflows/python-docs.yml/badge.svg)](https://gregorlueg.github.io/scbix/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
