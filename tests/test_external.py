@@ -3,21 +3,51 @@
 import sys
 
 import anndata as ad
+import bonsai_rs as bs
 import manifolds_rs as mf
+import numpy as np
+import pandas as pd
 import pytest
+from scipy import sparse
 
 import scbix as sb
+from scbix.tl._external import EXTERNAL
+
+try:
+    import edge_rs as er
+except ImportError:  # edge-rs ships for Python >= 3.11 only
+    er = None
+
+SIBLINGS = [
+    ("umap", mf.umap),
+    ("tsne", mf.tsne),
+    ("bonsai", bs.anndata.bonsai),
+    ("sanity", bs.anndata.sanity),
+]
+if er is not None:
+    SIBLINGS.append(("nebula", er.nebula))
 
 
-@pytest.mark.parametrize("name", ["umap", "tsne"])
-def test_reexport_is_the_manifolds_function(name: str) -> None:
-    assert getattr(sb.tl, name) is getattr(mf, name)
+@pytest.mark.parametrize(("name", "fn"), SIBLINGS)
+def test_reexport_is_the_sibling_function(name: str, fn: object) -> None:
+    assert getattr(sb.tl, name) is fn
 
 
-@pytest.mark.parametrize("name", ["umap", "tsne"])
-def test_missing_extra_names_it(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(sys.modules, "manifolds_rs", None)
-    with pytest.raises(ImportError, match=r"scbix\[manifolds\]"):
+@pytest.mark.parametrize(
+    ("name", "extra"),
+    [
+        ("umap", "manifolds"),
+        ("tsne", "manifolds"),
+        ("nebula", "nebula"),
+        ("bonsai", "bonsai"),
+        ("sanity", "bonsai"),
+    ],
+)
+def test_missing_extra_names_it(
+    name: str, extra: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(sys.modules, EXTERNAL[name][0], None)
+    with pytest.raises(ImportError, match=rf"scbix\[{extra}\]"):
         getattr(sb.tl, name)
 
 
@@ -38,3 +68,30 @@ def test_tsne_writes_scanpy_slots(adata_neighbors: ad.AnnData) -> None:
     assert out.obsm["X_tsne"].shape == (out.n_obs, 2)
     assert "params" in out.uns["tsne"]
     assert "X_tsne" not in adata_neighbors.obsm
+
+
+@pytest.mark.skipif(er is None, reason="edge-rs needs Python >= 3.11")
+def test_nebula_fits_genes(scdblfinder_adata: ad.AnnData) -> None:
+    a = scdblfinder_adata
+    a.obs["donor"] = [f"d{i % 8}" for i in range(a.n_obs)]
+    a.obs["condition"] = ["ctrl" if i % 8 < 4 else "treated" for i in range(a.n_obs)]
+    res = sb.tl.nebula(a, "donor", "~ condition").test(coef="condition[T.treated]")
+    assert isinstance(res, pd.DataFrame)
+    assert res.index.isin(a.var_names).all()
+
+
+def test_sanity_and_bonsai_name_cells() -> None:
+    # Pure Poisson noise leaves no gene above the signal-to-noise threshold, so
+    # the first half of the genes differ between two groups of cells.
+    rng = np.random.default_rng(42)
+    rate = np.full((96, 40), 2.0)
+    rate[:48, :20] = 12.0
+    counts = sparse.csr_matrix(rng.poisson(rate).astype(np.float32))
+    a = ad.AnnData(counts, layers={"counts": counts})
+    a.obs_names = [f"cell_{i}" for i in range(a.n_obs)]
+    a.var_names = [f"gene_{i}" for i in range(a.n_vars)]
+    san = sb.tl.sanity(a)
+    assert san.cell_names.equals(a.obs_names)
+    tree = sb.tl.bonsai(a)
+    assert tree.cell_names.equals(a.obs_names)
+    assert np.asarray(tree.nodes["is_leaf"]).sum() == a.n_obs

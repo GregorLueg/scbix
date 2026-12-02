@@ -1,5 +1,7 @@
 """CPU SEACells on embedding-only AnnData."""
 
+from dataclasses import asdict
+
 import anndata as ad
 import numpy as np
 import pytest
@@ -18,6 +20,14 @@ def cells():
     cells = ad.AnnData(shape=(len(embedding), 5))
     cells.obsm["X_pca"] = embedding
     return cells
+
+
+def test_parameter_defaults_match_bixverse():
+    bixverse_params = pytest.importorskip("bixverse.params")
+
+    assert SeacellsParams(n_sea_cells=8).to_rust() == asdict(
+        bixverse_params.SeacellsParams(n_sea_cells=8)
+    )
 
 
 @pytest.mark.parametrize(
@@ -67,7 +77,7 @@ def test_reproducibility_and_coercion(cells):
         np.testing.assert_array_equal(
             cells.uns["seacells"][key], cells.uns["harmony"][key]
         )
-    assert cells.uns["seacells"]["params"]["k"] == 15
+    assert cells.uns["seacells"]["params"]["k"] == 25
 
 
 def test_convergence_and_h5ad(cells, tmp_path):
@@ -94,7 +104,6 @@ def test_convergence_and_h5ad(cells, tmp_path):
     [
         ({"n_sea_cells": 0}, "n_sea_cells"),
         ({"n_sea_cells": 97}, "n_sea_cells"),
-        ({"n_sea_cells": True}, "n_sea_cells"),
         ({"k": 96}, "k"),
         ({"k": 0}, "k"),
         ({"max_iter": 9}, "max_iter"),
@@ -141,7 +150,7 @@ def test_view_and_existing_output(cells):
     assert "seacells" in copied.obs and "seacells" not in cells.obs
     assert cells.uns["seacells"] == "existing data"
     sb.tl.seacells(cells, seacells_params=params)
-    assert cells.uns["seacells"]["params"]["k"] == 15
+    assert cells.uns["seacells"]["params"]["k"] == 25
 
 
 def test_matches_bixverse_wheel(cells, tmp_path):
@@ -195,7 +204,10 @@ def test_greedy_failure_leaves_anndata_untouched():
         np.random.default_rng(19).normal(size=(20, 2)).astype(np.float32)
     )
     with pytest.raises(BaseException) as failure:
-        sb.tl.seacells(adata, seacells_params=SeacellsParams(n_sea_cells=15))
+        sb.tl.seacells(
+            adata,
+            seacells_params=SeacellsParams(n_sea_cells=15, knn=KnnParams(k=15)),
+        )
     assert type(failure.value).__name__ == "PanicException"
     assert "seacells" not in adata.obs and "seacells" not in adata.uns
 

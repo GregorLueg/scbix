@@ -1,4 +1,8 @@
-//! In-memory CPU SEACells over a cell embedding.
+//! In-memory CPU SEACells over a borrowed cell embedding.
+//!
+//! Python validates the embedding and the parameters against it. The kNN row
+//! and bandwidth checks and `converged` stay here until bixverse-rs covers
+//! them: https://github.com/GregorLueg/bixverse-rs/issues/138.
 
 use bixverse_sc::{
     mc_generation::{
@@ -8,47 +12,42 @@ use bixverse_sc::{
     sc_processing::knn::generate_knn_with_dist,
 };
 use faer::MatRef;
-use numpy::{IntoPyArray, PyArray2, PyArrayMethods, PyUntypedArrayMethods};
+use numpy::{IntoPyArray, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::{exceptions::PyValueError, prelude::*, types::PyDict};
 
-/// Search neighbours and fit SEACells on the private embedding.
+/////////////
+// Helpers //
+/////////////
+
+/// Search neighbours and fit SEACells on the embedding.
+///
+/// ### Params
+///
+/// * `embedding` - Cells by components
+/// * `params` - The SEACells parameters
+/// * `seed` - Seed for the neighbour search and the fit
+///
+/// ### Returns
+///
+/// The upstream fit result, or a message for a short kNN row, a zero or
+/// non-finite bandwidth, or an upstream failure.
 fn fit_embedding(
     embedding: MatRef<'_, f32>,
     params: &SEACellsParams,
     seed: usize,
 ) -> Result<SeacellsFitResult, String> {
-    let n = embedding.nrows();
     let k = params.knn_params.k;
-    if n < 2 || embedding.ncols() == 0 {
-        return Err("use_rep must contain at least two cells and one component".into());
-    }
-    if !(1..=n).contains(&params.n_sea_cells) {
-        return Err("n_sea_cells must be between 1 and n_obs".into());
-    }
-    if !(1..n).contains(&k) {
-        return Err("k must be positive and smaller than n_obs".into());
-    }
-    if params.max_iter < params.min_iter {
-        return Err(format!("max_iter must be at least {}", params.min_iter));
-    }
-    if (0..n).any(|row| (0..embedding.ncols()).any(|col| !embedding[(row, col)].is_finite())) {
-        return Err("use_rep must contain only finite float32 values".into());
-    }
-
     let (indices, distances) =
         generate_knn_with_dist(embedding, &params.knn_params, true, false, seed, false)
             .map_err(|err| format!("SEACells neighbour search failed: {err}"))?;
     let distances = distances.ok_or("SEACells neighbour search returned no distances")?;
-    if indices.len() != n || distances.len() != n {
-        return Err("SEACells neighbour search returned the wrong number of rows".into());
-    }
-    for (row, (neighbors, distances)) in indices.iter().zip(&distances).enumerate() {
-        if neighbors.len() != k || distances.len() != k {
+    // Upstream indexes `distances[k / 2]` and divides by its square (bixverse-rs#138).
+    for (row, (neighbours, distances)) in indices.iter().zip(&distances).enumerate() {
+        if neighbours.len() != k || distances.len() != k {
             return Err(format!(
                 "SEACells neighbour search returned a short row ({row}); try a smaller k or an exact method"
             ));
         }
-        // The upstream RBF divides by the product of two median distances.
         let bandwidth = distances[k / 2];
         let squared = bandwidth * bandwidth;
         if squared == 0.0 || !squared.is_finite() {
@@ -62,7 +61,17 @@ fn fit_embedding(
         .map_err(|err| format!("SEACells fit failed: {err}"))
 }
 
-/// Infer convergence from the RSS history until upstream exposes a flag.
+/// Infer convergence from the RSS history until upstream exposes a flag:
+/// https://github.com/GregorLueg/bixverse-rs/issues/138.
+///
+/// ### Params
+///
+/// * `rss` - RSS history, the initial objective first
+/// * `params` - The SEACells parameters
+///
+/// ### Returns
+///
+/// Whether the last iteration met the upstream stopping rule.
 fn converged(rss: &[f32], params: &SEACellsParams) -> bool {
     let n_iter = rss.len().saturating_sub(1);
     n_iter >= params.min_iter.max(2)
@@ -70,6 +79,16 @@ fn converged(rss: &[f32], params: &SEACellsParams) -> bool {
 }
 
 /// Remap occupied groups to categorical codes.
+///
+/// ### Params
+///
+/// * `assignments` - Group per cell, rewritten to the compacted code
+/// * `groups` - Member cells per group, empty for unoccupied groups
+/// * `archetypes` - Archetype cell per group
+///
+/// ### Returns
+///
+/// `(original id of each occupied group, archetype per occupied group)`.
 fn compact_groups(
     assignments: &mut [usize],
     groups: Vec<Vec<usize>>,
@@ -90,20 +109,28 @@ fn compact_groups(
 }
 
 /// Fit CPU SEACells and return cell-aligned assignments and diagnostics.
+///
+/// ### Params
+///
+/// * `embedding` - C-contiguous cells by components
+/// * `params` - Flat `SEACellsParams` mapping
+/// * `seed` - Seed for the neighbour search and the fit
+///
+/// ### Returns
+///
+/// Dict with the compacted assignment per cell, the original id and archetype
+/// cell of each occupied metacell, the RSS history, the iteration count and
+/// whether the fit converged.
 #[pyfunction]
 pub(crate) fn seacells<'py>(
     py: Python<'py>,
-    embedding: &Bound<'py, PyArray2<f32>>,
+    embedding: PyReadonlyArray2<'py, f32>,
     params: &Bound<'py, PyDict>,
     seed: usize,
 ) -> PyResult<Bound<'py, PyDict>> {
     let params: SEACellsParams = pythonize::depythonize(params.as_any())
         .map_err(|err| PyValueError::new_err(format!("invalid SEACells parameters: {err}")))?;
     let shape = embedding.shape();
-    // The detached fit must never borrow caller-owned memory.
-    let snapshot = PyArray2::zeros(py, [shape[0], shape[1]], false);
-    embedding.copy_to(&snapshot)?;
-    let embedding = snapshot.try_readonly()?;
     let mat = MatRef::from_row_major_slice(embedding.as_slice()?, shape[0], shape[1]);
     let (mut assignments, groups, archetypes, rss) = py
         .detach(|| fit_embedding(mat, &params, seed))
@@ -120,12 +147,16 @@ pub(crate) fn seacells<'py>(
     Ok(out)
 }
 
+///////////
+// Tests //
+///////////
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn embedding_fit_matches_upstream() {
+    fn test_embedding_fit_matches_upstream() {
         let x: Vec<f32> = (0..192)
             .map(|i| ((i * 83 % 191) as f32 * 0.19).sin())
             .collect();
@@ -143,7 +174,7 @@ mod tests {
     }
 
     #[test]
-    fn compaction_keeps_original_ids_and_matching_archetypes() {
+    fn test_compaction_keeps_original_ids_and_matching_archetypes() {
         let mut codes = [2, 0, 2];
         let (occupied, archetypes) =
             compact_groups(&mut codes, vec![vec![1], vec![], vec![0, 2]], vec![1, 0, 2]);
@@ -153,7 +184,7 @@ mod tests {
     }
 
     #[test]
-    fn convergence_checks_the_final_iteration_and_strict_threshold() {
+    fn test_convergence_checks_the_final_iteration_and_strict_threshold() {
         let params = SEACellsParams {
             min_iter: 2,
             max_iter: 2,

@@ -37,11 +37,18 @@ def read_10x(path):
     else:
         with tarfile.open(path) as archive:
             paths = {Path(p).name: p for p in archive.getnames()}
-            with archive.extractfile(paths["matrix.mtx"]) as file:
+
+            def member(name):
+                file = archive.extractfile(paths[name])
+                if file is None:
+                    raise ValueError(f"{name} in {path} is not a regular file")
+                return file
+
+            with member("matrix.mtx") as file:
                 counts = io.mmread(file, spmatrix=True).T.tocsr()
-            with archive.extractfile(paths["genes.tsv"]) as file:
+            with member("genes.tsv") as file:
                 genes = np.array([row.decode().split("\t")[0] for row in file])
-            with archive.extractfile(paths["barcodes.tsv"]) as file:
+            with member("barcodes.tsv") as file:
                 cells = np.array([row.decode().strip() for row in file])
     counts = counts.astype(np.int32, copy=False)
     counts.sum_duplicates()
@@ -157,7 +164,7 @@ def worker(mode, work, rate):
             import scbix
             from scbix import _scbix as extension
 
-            obj = ad.AnnData(
+            adata = ad.AnnData(
                 matrix,
                 obs=pd.DataFrame({"capture": captures}, index=cells),
                 var=pd.DataFrame(index=genes),
@@ -167,7 +174,7 @@ def worker(mode, work, rate):
             from bixverse import _bixverse as extension
             from bixverse.params import ScdblfinderParams
 
-            obj = bv.io.load_existing(work / "store")
+            store = bv.io.load_existing(work / "store")
             grouped = (work / "grouped").exists()
         load_s = perf_counter() - load_start
         native = extension.scdblfinder
@@ -179,7 +186,7 @@ def worker(mode, work, rate):
             native_s += perf_counter() - start
             return result
 
-        extension.scdblfinder = timed
+        extension.scdblfinder = timed  # ty: ignore[invalid-assignment]
         group_by = "capture" if grouped else None
         start = perf_counter()
         if is_scbix:
@@ -189,29 +196,29 @@ def worker(mode, work, rate):
                 else scbix.tl.ScdblfinderParams(expected_doublet_rate=rate)
             )
             scbix.tl.scdblfinder(
-                obj,
+                adata,
                 layer=None,
                 group_by=group_by,
                 scdblfinder_params=params,
                 seed=SEED,
                 verbose=False,
             )
-            meta = obj.uns["scDblFinder"]
-            calls = obj.obs["scDblFinder"].to_numpy()
-            scores = obj.obs["scDblFinder_score"].to_numpy()
+            meta = adata.uns["scDblFinder"]
+            calls = adata.obs["scDblFinder"].to_numpy()
+            scores = adata.obs["scDblFinder_score"].to_numpy()
             threshold, detected = meta["threshold"], meta["detected_doublet_rate"]
         else:
             params = (
                 None if rate is None else ScdblfinderParams(expected_doublet_rate=rate)
             )
             result = bv.doublets.scdblfinder(
-                obj,
+                store,
                 scdblfinder_params=params,
                 group_by=group_by,
                 seed=SEED,
                 verbose=False,
             )
-            cells = obj.cell_ids(result.cell_indices)
+            cells = store.cell_ids(result.cell_indices)
             calls, scores = result.predicted_doublets, result.doublet_score
             threshold, detected = result.threshold, result.detected_doublet_rate
         report = {
@@ -248,6 +255,8 @@ def compare(work, left, right):
 
 
 def main():
+    if sys.platform != "linux":
+        raise SystemExit("the benchmark pins CPUs and needs Linux")
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--downloads", type=Path)
     p.add_argument("--dataset", choices=["3k", "10k", "50k", "grouped"], nargs="+")
@@ -288,8 +297,8 @@ def main():
         }
         for name in sources[dataset]:
             if name not in hashes:
-                with (args.downloads / name).open("rb") as file:
-                    hashes[name] = hashlib.file_digest(file, "sha256").hexdigest()
+                data = (args.downloads / name).read_bytes()
+                hashes[name] = hashlib.sha256(data).hexdigest()
         with tempfile.TemporaryDirectory(prefix="scbix-pbmc-") as directory:
             work = Path(directory)
             shape = inputs(args.downloads, work, dataset)

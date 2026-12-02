@@ -15,3 +15,6 @@ site/
 data/
 docs/vignettes/data/
 .cache/
+
+# Claude Code worktrees
+.claude/worktrees/

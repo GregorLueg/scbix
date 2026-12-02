@@ -14,10 +14,10 @@ results back to h5ad.
 | function | from | extra | status |
 |---|---|---|---|
 | `tl.umap`, `tl.tsne` | [manifolds-rs](https://gregorlueg.github.io/manifolds-rs/) | `manifolds` | shipped |
-| `tl.nebula` | edge-rs | `nebula` | planned |
-| `tl.sanity`, `tl.bonsai` | bonsai-rs | `bonsai` | planned |
-| [`tl.scdblfinder`](api/tl.md) | bixverse | none | shipped |
-| [`tl.seacells`](api/tl.md) | bixverse | none | shipped |
+| [`tl.nebula`](api/tl.md#nebula) | [edge-rs](https://gregorlueg.github.io/edge-rs/) | `nebula` | shipped |
+| [`tl.sanity`, `tl.bonsai`](api/tl.md#sanity-and-bonsai) | [bonsai-rs](https://gregorlueg.github.io/bonsai-rs/) | `bonsai` | shipped |
+| [`tl.scdblfinder`](api/tl.md#scdblfinder) | bixverse | none | shipped |
+| [`tl.seacells`](api/tl.md#seacells) | bixverse | none | shipped |
 
 The re-exported functions are the sibling package's own: same signature, same
 docstring, maintained there.
@@ -25,11 +25,16 @@ docstring, maintained there.
 ## Install
 
 ```bash
-uv add scbix                # scDblFinder
-uv add 'scbix[all]'          # include UMAP and t-SNE
+uv add scbix                 # scDblFinder and SEACells
+uv add 'scbix[manifolds]'    # UMAP and t-SNE
+uv add 'scbix[nebula]'       # NEBULA, Python 3.11 or later
+uv add 'scbix[bonsai]'       # Sanity and Bonsai
+uv add 'scbix[all]'          # everything
 ```
 
-Without the `manifolds` extra, `sb.tl.umap` raises an `ImportError` naming it.
+Call a function without its extra and you get an `ImportError` naming it.
+edge-rs needs Python 3.11, so on 3.10 the `nebula` extra installs nothing and
+`sb.tl.nebula` says why.
 
 ## Quick start
 
@@ -42,4 +47,9 @@ sb.tl.umap(adata)
 sc.pl.umap(adata, color="louvain")
 ```
 
-More in the [embeddings vignette](vignettes/embeddings.ipynb).
+More in the [embeddings](vignettes/embeddings.ipynb) and
+[doublets and metacells](vignettes/doublets_metacells.ipynb) vignettes. The
+re-exported tools have theirs upstream:
+[NEBULA](https://gregorlueg.github.io/edge-rs/vignettes/nebula_anndata/),
+[Sanity and Bonsai](https://gregorlueg.github.io/bonsai-rs/guide/) and
+[manifolds-rs](https://gregorlueg.github.io/manifolds-rs/vignettes/umap_pacmap/).

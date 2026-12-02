@@ -180,7 +180,7 @@ def fit_worker(path, engine, output):
             return result
 
         native_s = 0.0
-        _scbix.seacells = timed
+        _scbix.seacells = timed  # ty: ignore[invalid-assignment]
         tl.seacells(
             obj, seacells_params=tl.SeacellsParams(n_sea_cells=target), seed=SEED
         )
@@ -231,6 +231,8 @@ def fit_worker(path, engine, output):
 def run(work, repetitions, datasets, engines):
     from itertools import product
 
+    if sys.platform != "linux":
+        raise SystemExit("the benchmark pins CPUs with taskset and needs Linux")
     env = {**os.environ, **dict.fromkeys(THREAD_VARS, str(THREADS))}
     cpus = sorted(os.sched_getaffinity(0))[:THREADS]
     base = [
