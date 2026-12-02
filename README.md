@@ -1,3 +1,9 @@
+[![Tests](https://github.com/GregorLueg/scbix/actions/workflows/python-test.yml/badge.svg)](https://github.com/GregorLueg/scbix/actions/workflows/python-test.yml)
+[![PyPI](https://img.shields.io/pypi/v/scbix.svg)](https://pypi.org/project/scbix/)
+[![Python](https://img.shields.io/pypi/pyversions/scbix.svg)](https://pypi.org/project/scbix/)
+[![Docs](https://github.com/GregorLueg/scbix/actions/workflows/python-docs.yml/badge.svg)](https://gregorlueg.github.io/scbix/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 # scbix
 
 scbix brings Rust implementations of single cell methods to AnnData, in memory
@@ -14,9 +20,19 @@ results back to h5ad.
 
 ## Install
 
+scbix is on [PyPI](https://pypi.org/project/scbix/) with prebuilt wheels for
+Python 3.10 and later:
+
 ```bash
 uv add scbix
 uv add 'scbix[all]'  # include UMAP, t-SNE, NEBULA and Sanity/Bonsai
+```
+
+or with pip:
+
+```bash
+pip install scbix
+pip install 'scbix[all]'
 ```
 
 The base install includes NumPy, SciPy, AnnData, and `tl.scdblfinder` and `tl.seacells`.
@@ -30,6 +46,14 @@ The extras pull in the sibling wheels:
 
 Accessing a function without its extra raises an `ImportError` naming the extra.
 On Python 3.10 the `nebula` extra installs nothing, since edge-rs needs 3.11.
+
+From source, with a Rust toolchain:
+
+```bash
+git clone https://github.com/GregorLueg/scbix && cd scbix
+uv sync
+uv run maturin develop --release
+```
 
 ## Usage
 
@@ -83,4 +107,4 @@ reference and vignettes.
 
 ## Licence
 
-MIT.
+[MIT](LICENSE).

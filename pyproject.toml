@@ -15,6 +15,11 @@ requires-python = ">=3.10"
 dependencies = ["anndata>=0.10", "beartype>=0.19", "numpy>=1.23", "pandas>=1.5", "scipy>=1.8"]
 dynamic = ["version"]
 classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
