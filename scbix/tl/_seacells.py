@@ -133,8 +133,6 @@ def seacells(
         raise ValueError("use_rep must contain at least two cells and one component")
     if not np.isfinite(embedding).all():
         raise ValueError("use_rep must contain only finite float32 values")
-    if seacells_params.n_sea_cells > n_obs:
-        raise ValueError("n_sea_cells must be between 1 and n_obs")
     if not 1 <= params["k"] < n_obs:
         raise ValueError("k must be positive and smaller than n_obs")
     if seacells_params.min_iter > seacells_params.max_iter:
