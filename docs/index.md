@@ -17,7 +17,7 @@ results back to h5ad.
 | `tl.nebula` | edge-rs | `nebula` | planned |
 | `tl.sanity`, `tl.bonsai` | bonsai-rs | `bonsai` | planned |
 | [`tl.scdblfinder`](api/tl.md) | bixverse | none | shipped |
-| `tl.seacells` | bixverse | none | planned |
+| [`tl.seacells`](api/tl.md) | bixverse | none | shipped |
 
 The re-exported functions are the sibling package's own: same signature, same
 docstring, maintained there.

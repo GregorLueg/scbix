@@ -66,4 +66,27 @@ warn. Results retain the original observation order, cluster labels are
 prefixed with the group name, and `uns` stores per-group thresholds, rates,
 selected genes, and resolved parameters.
 
+## SEACells
+
+SEACells uses the selected dense embedding in `adata.obsm`. Expression data
+is unnecessary, including when `adata.X` is `None`. The binding takes a
+private float32 snapshot before releasing the GIL.
+
+By default, the call returns `None` and writes categorical assignments to
+`adata.obs["seacells"]` and fit metadata to `adata.uns["seacells"]`.
+Each entry in `labels` corresponds to the observation name at the same
+position in `archetype_obs_names`. The RSS history includes the initial
+objective, and iteration-limited fits retain their assignments with
+`converged=False` if they did not meet the tolerance.
+
+Pass `SeacellsParams(n_sea_cells=500)` to set the target. Its shared
+`KnnParams` defaults to 15 neighbours. `use_rep` accepts a string or, on
+AnnData 0.13 or later, an `A.obsm[...]` accessor. Use `key_added` to store
+another fit or rerun to replace the existing output. Use `copy=True` to
+annotate a copy, including when the input is a view.
+
+Bixverse's greedy initialization can fail for some embeddings and metacell
+targets. A failed fit raises PyO3's `PanicException` and writes no outputs. A smaller
+target may succeed.
+
 ::: scbix.tl

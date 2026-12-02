@@ -24,6 +24,7 @@ gpu = []
 numpy = "0.29"
 pyo3 = { version = "0.29", features = ["extension-module", "abi3-py310"] }
 bixverse-sc = { version = "0.12.0", default-features = false }
+faer = { version = "0.24.4", default-features = false }
 bixverse-sc-data = "0.12.0"
 num-traits = "0.2"
 pythonize = "0.29"

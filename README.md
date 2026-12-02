@@ -3,8 +3,7 @@
 scbix brings Rust implementations of single cell methods to AnnData, in memory
 and scanpy style. It includes doublet detection via scDblFinder, plus UMAP and t-SNE from
 [manifolds-rs](https://github.com/GregorLueg/manifolds-rs), with optional GPU
-acceleration via wgpu. SEACells, NEBULA and Sanity/Bonsai
-are next.
+acceleration via wgpu. SEACells is also available. NEBULA and Sanity/Bonsai are next.
 
 scbix works on data that fits in memory. For atlas-scale data,
 [bixverse](https://github.com/GregorLueg/bixverse-rs) runs the same Rust core
@@ -18,7 +17,7 @@ uv add scbix
 uv add 'scbix[all]'  # include UMAP and t-SNE
 ```
 
-The base install includes NumPy, SciPy, AnnData, and `tl.scdblfinder`.
+The base install includes NumPy, SciPy, AnnData, and `tl.scdblfinder` and `tl.seacells`.
 The `manifolds` extra adds UMAP and t-SNE.
 
 Accessing `tl.umap` or `tl.tsne` without `manifolds` raises an `ImportError` naming the extra.
@@ -44,6 +43,17 @@ arguments.
 `scbix.tl.scdblfinder` accepts CSR and CSC raw counts and can score captures
 independently via `group_by`. Pass a `ScdblfinderParams` object through
 `scdblfinder_params` to configure the algorithm. See the [API documentation](docs/api/tl.md).
+
+Fit CPU SEACells on an AnnData embedding:
+
+```python
+import scbix as sb
+
+sb.tl.seacells(adata, seacells_params=sb.tl.SeacellsParams(n_sea_cells=500))
+```
+
+Assignments are stored in `adata.obs["seacells"]` and fit diagnostics in
+`adata.uns["seacells"]`. See the [tools documentation](docs/api/tl.md).
 
 ## Docs
 

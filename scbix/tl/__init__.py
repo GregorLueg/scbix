@@ -10,8 +10,17 @@ from beartype import beartype
 
 from ._doublets import KnnParams, ScdblfinderParams, scdblfinder
 from ._external import EXTERNAL, lazy
+from ._seacells import SeacellsParams, seacells
 
-__all__ = ["KnnParams", "ScdblfinderParams", "scdblfinder", "tsne", "umap"]
+__all__ = [
+    "KnnParams",
+    "ScdblfinderParams",
+    "SeacellsParams",
+    "scdblfinder",
+    "seacells",
+    "tsne",
+    "umap",
+]
 
 if TYPE_CHECKING:
     from manifolds_rs import tsne, umap
