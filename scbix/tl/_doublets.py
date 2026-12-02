@@ -88,7 +88,7 @@ class ScdblfinderParams:
     def __post_init__(self) -> None:
         check_ranges(self, _DOUBLET_RANGES)
 
-    def to_rust(self, *, n_cells: int | None = None) -> dict[str, object]:
+    def to_rust(self, *, n_cells: int | None = None) -> dict[str, Any]:
         """Return the flat parameter mapping accepted by the Rust engine."""
         params = asdict(self)
         params.update(params.pop("knn"))

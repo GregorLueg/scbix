@@ -90,6 +90,16 @@ select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
 [tool.ruff.lint.isort]
 known-first-party = ["scbix"]
 
+[tool.ty.src]
+# The executed notebooks are generated from the jupytext sources next to them.
+exclude = ["docs/vignettes/*.ipynb"]
+
+# scanpy, matplotlib and the notebook tooling live in the `vignettes` group,
+# which needs Python 3.13 and is not part of the dev environment.
+[[tool.ty.overrides]]
+include = ["docs/vignettes/*.py", "dev/vignettes.py"]
+rules = { import-not-found = "ignore" }
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

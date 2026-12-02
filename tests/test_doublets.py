@@ -232,6 +232,7 @@ def test_grouping_order_and_copy(scdblfinder_adata, monkeypatch, copy):
             scdblfinder_params=ScdblfinderParams(fast_cluster=True),
         )
     target = output if copy else adata
+    assert target is not None
     assert (output is None) == (not copy)
     assert ("scDblFinder" in adata.obs) == (not copy)
     assert sizes == [(64, 32, 42, 0)] * 2
@@ -311,6 +312,7 @@ def test_scdblfinder_functional(scdblfinder_adata):
     before = adata.copy()
     assert scdblfinder(adata, layer="counts", verbose=False) is None
     repeated = scdblfinder(before, layer="counts", verbose=False, copy=True)
+    assert repeated is not None
     for name in ("scDblFinder", "scDblFinder_score"):
         np.testing.assert_array_equal(adata.obs[name], repeated.obs[name])
     assert adata.obs_names.equals(before.obs_names)
@@ -544,7 +546,7 @@ def test_native_grouped_matches_independent_calls(scdblfinder_adata, sparse_form
         )
         assert independent is not None
         np.testing.assert_array_equal(
-            grouped.obs.loc[mask, "scDblFinder_score"],
+            grouped.obs["scDblFinder_score"][mask],
             independent.obs["scDblFinder_score"],
         )
         resolved = grouped.uns["scDblFinder"]["params"][group]
