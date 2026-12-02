@@ -4,7 +4,6 @@ import sys
 
 import anndata as ad
 import bonsai_rs as bs
-import edge_rs as er
 import manifolds_rs as mf
 import numpy as np
 import pandas as pd
@@ -14,13 +13,19 @@ from scipy import sparse
 import scbix as sb
 from scbix.tl._external import EXTERNAL
 
+try:
+    import edge_rs as er
+except ImportError:  # edge-rs ships for Python >= 3.11 only
+    er = None
+
 SIBLINGS = [
     ("umap", mf.umap),
     ("tsne", mf.tsne),
-    ("nebula", er.nebula),
     ("bonsai", bs.anndata.bonsai),
     ("sanity", bs.anndata.sanity),
 ]
+if er is not None:
+    SIBLINGS.append(("nebula", er.nebula))
 
 
 @pytest.mark.parametrize(("name", "fn"), SIBLINGS)
@@ -65,6 +70,7 @@ def test_tsne_writes_scanpy_slots(adata_neighbors: ad.AnnData) -> None:
     assert "X_tsne" not in adata_neighbors.obsm
 
 
+@pytest.mark.skipif(er is None, reason="edge-rs needs Python >= 3.11")
 def test_nebula_fits_genes(scdblfinder_adata: ad.AnnData) -> None:
     a = scdblfinder_adata
     a.obs["donor"] = [f"d{i % 8}" for i in range(a.n_obs)]
